@@ -1086,7 +1086,8 @@ Export your DataTable data to Excel and PDF formats.
 - Export to Excel (`.xlsx`) and PDF
 - Custom column selection via interactive modal
 - Per-export paper size (A4, Letter, Legal) and orientation (Portrait, Landscape)
-- Exports all records (respects pagination)
+- Excel exports all matching records; PDF exports are limited to 5,000 rows by default
+- Configure `export.max_pdf_rows` to adjust the PDF row limit
 - Respects active search filters
 - Respects active date range filter
 - Maintains data formatting (dates, currency, etc.)

@@ -6,6 +6,9 @@
             user-select: none;
         }
     </style>
+    @error('pdfExport')
+        <div class="alert alert-warning m-3" role="alert">{{ $message }}</div>
+    @enderror
     <div data-class="container"
         class="@if ($filter) row @else {{ $this->getClass('container') }} @endif">
         @if ($filter)

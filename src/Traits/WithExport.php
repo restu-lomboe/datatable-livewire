@@ -8,6 +8,7 @@ use Developerawam\LivewireDatatable\Exports\DataTableQueryExport;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Facades\Excel;
 
 trait WithExport
@@ -20,6 +21,7 @@ trait WithExport
 
     public function export(string $type, ?array $selectedColumns = null, ?string $paperSize = null, ?string $orientation = null)
     {
+        $this->resetValidation('pdfExport');
         $this->ensureDataSourceInitialized();
 
         $columns = $selectedColumns ?? $this->columns;
@@ -60,7 +62,7 @@ trait WithExport
             };
         }
 
-        // API source: fallback to dataSource (must load all)
+        // API source: request only enough rows to detect an oversized PDF export.
         $params = [
             'search' => $this->search,
             'sort_field' => $this->sortField,
@@ -68,7 +70,20 @@ trait WithExport
             'per_page' => 'all',
         ];
 
-        $data = $this->dataSource->getData($params)->items();
+        if ($type === 'pdf') {
+            $params['per_page'] = $this->pdfRowLimit() + 1;
+        }
+
+        $paginator = $this->dataSource->getData($params);
+        $data = $paginator->items();
+
+        if ($type === 'pdf') {
+            $total = method_exists($paginator, 'total')
+                ? $paginator->total()
+                : ($paginator->total ?? count($data));
+
+            $this->ensurePdfRowLimit(max((int) $total, count($data)));
+        }
 
         return match ($type) {
             'excel' => $this->exportToExcel(collect($data), $filename, $columns),
@@ -145,13 +160,14 @@ trait WithExport
 
     protected function exportToPdfQuery(Builder $query, string $filename, array $columns, ?string $paperSize = null, ?string $orientation = null)
     {
-        // Single PDF streaming with batch (configurable, default 2000 rows per DB chunk)
+        // DomPDF needs the complete document in memory, so reject oversized results first.
+        $this->ensurePdfRowLimit((int) $query->count());
+
         $pdfChunkSize = (int) config('livewire-datatable.export.pdf_chunk_size', 2000);
         @set_time_limit(0);
         @ini_set('memory_limit', '512M');
         @ini_set('max_execution_time', '600');
 
-        // Use lazy() for chunked DB fetching (memory-safe for 100k+ rows) — single PDF file
         $data = $query->lazy($pdfChunkSize);
 
         $html = view('livewire-datatable::exports.pdf', [
@@ -178,5 +194,21 @@ trait WithExport
             ]);
             echo $pdf->output();
         }, $filename.'.pdf');
+    }
+
+    protected function pdfRowLimit(): int
+    {
+        return max(1, (int) config('livewire-datatable.export.max_pdf_rows', 5000));
+    }
+
+    protected function ensurePdfRowLimit(int $rowCount): void
+    {
+        $maxRows = $this->pdfRowLimit();
+
+        if ($rowCount > $maxRows) {
+            throw ValidationException::withMessages([
+                'pdfExport' => 'PDF export is limited to '.number_format($maxRows).' rows. Apply filters to reduce the results.',
+            ]);
+        }
     }
 }

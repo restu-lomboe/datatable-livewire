@@ -1,4 +1,9 @@
 <div>
+    @error('pdfExport')
+        <div class="mb-3 rounded-sm border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+            {{ $message }}
+        </div>
+    @enderror
     <div data-class="wrapper" @class([$this->getClass('wrapper')])>
         @if ($filter)
             <div wire:transition data-class="filter_panel" @class([$this->getClass('filter_panel')])>

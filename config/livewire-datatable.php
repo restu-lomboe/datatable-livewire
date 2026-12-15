@@ -73,10 +73,11 @@ return [
         'row_conditions' => [],
         'row_styles' => [],
 
-        // Chunk / batch sizes for large exports (100k+ rows)
-        // Excel uses FromQuery + cursor chunk; PDF uses cursor batch streaming (single file)
+        // Export batch sizes and PDF document size limit
+        // Excel uses query chunks; PDF renders one complete document and is capped by max_pdf_rows.
         'chunk_size' => env('DATATABLE_EXCEL_CHUNK', 1000),
         'pdf_chunk_size' => env('DATATABLE_PDF_CHUNK', 2000),
+        'max_pdf_rows' => env('DATATABLE_PDF_MAX_ROWS', 5000),
     ],
 
     /*
