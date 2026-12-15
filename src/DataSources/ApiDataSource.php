@@ -119,7 +119,6 @@ class ApiDataSource implements DataSourceInterface
         $formatter = new ApiResponseFormatter([
             'data_key' => $this->dataKey,
             'total_key' => $this->totalKey,
-            'response_key' => $this->responseKey,
             'per_page_key' => $this->perPageParam,
             'current_page_key' => $this->currentPageParam,
         ]);
