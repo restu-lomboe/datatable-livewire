@@ -502,6 +502,9 @@ You can also inject column values into a URL using `{column}` placeholders:
 ],
 ```
 
+Generated links allow only `http`/`https` and relative URLs. Unsupported schemes are rendered as
+plain text instead of a link.
+
 ##### Options Reference
 
 | Option   | Description                                                     |

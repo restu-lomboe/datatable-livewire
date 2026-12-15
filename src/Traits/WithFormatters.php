@@ -388,6 +388,12 @@ trait WithFormatters
             return e($value);
         }
 
+        $href = trim($href);
+
+        if (! $this->isSafeLinkHref($href)) {
+            return e($value);
+        }
+
         $attributes = 'href="'.e($href).'"';
 
         if (! empty($options['target']) && $options['target'] !== '_self') {
@@ -480,6 +486,21 @@ trait WithFormatters
         }
 
         return null;
+    }
+
+    protected function isSafeLinkHref(string $href): bool
+    {
+        if (preg_match('/[\x00-\x20\x7F]/', $href) === 1) {
+            return false;
+        }
+
+        $scheme = parse_url($href, PHP_URL_SCHEME);
+
+        if ($scheme === null) {
+            return true;
+        }
+
+        return is_string($scheme) && in_array(strtolower($scheme), ['http', 'https'], true);
     }
 
     protected function resolveLinkParam($value, string $columnName, $item = null, $key = null)
