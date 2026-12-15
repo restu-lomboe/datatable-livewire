@@ -1,2 +1,2 @@
-{{-- Legacy view — proxies to configured template (tailwind/bootstrap) to avoid drift. --}}
-@include('livewire-datatable::templates.'.config('livewire-datatable.template', 'tailwind').'.datatable')
+{{-- Stable entry point for the native datatable view. --}}
+@include('livewire-datatable::templates.native.datatable')

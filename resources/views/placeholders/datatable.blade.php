@@ -1,2 +1,2 @@
-{{-- Legacy placeholder — proxies to configured template --}}
-@include('livewire-datatable::placeholders.templates.'.config('livewire-datatable.template', 'tailwind').'.datatable')
+{{-- Stable entry point for the native placeholder view. --}}
+@include('livewire-datatable::placeholders.templates.native.datatable')

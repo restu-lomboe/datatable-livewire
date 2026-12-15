@@ -38,8 +38,8 @@ A powerful and flexible DataTable component for Laravel Livewire that transforms
   - [Conditional Row Highlighting](#conditional-row-highlighting)
   - [Custom Export (Column Selection)](#custom-export-column-selection)
 - [Customization](#-customization)
-  - [Template System](#template-system)
-  - [Theme Configuration](#theme-configuration)
+  - [Native CSS](#native-css)
+  - [Theme Class Overrides](#theme-class-overrides)
   - [Dynamic CSS Classes](#dynamic-css-classes)
   - [Dark Mode Support](#dark-mode-support)
   - [Pagination Options](#pagination-options)
@@ -61,13 +61,13 @@ A powerful and flexible DataTable component for Laravel Livewire that transforms
 | 📄 **Pagination**             | Fully customizable pagination with per-page options             |
 | 📤 **Data Export**            | Export to Excel and PDF with custom column selection and PDF options |
 | 🎨 **Dynamic Styling**        | All CSS classes configurable from config file                   |
-| 🌙 **Dark Mode**              | Automatic dark mode support with Tailwind                       |
+| 🌙 **Dark Mode**              | Native dark mode styles activated by a `.dark` ancestor         |
 | 📱 **Responsive Design**      | Mobile-friendly on all screen sizes                             |
 | 🔗 **Relationships**          | Display and sort by related model data using dot notation       |
 | 🎯 **Custom Templates**       | Create custom cell content with Blade components                |
 | 🛠 **Event System**           | Built-in event handling for user interactions                   |
 | 🔧 **Zero Config**            | Works out of the box with sensible defaults                     |
-| 🎨 **Multi-Template Support** | Tailwind CSS and Bootstrap 5+ templates built-in                |
+| 🎨 **Framework Independent**  | Native CSS styles with optional framework/custom class overrides |
 | 📋 **Row Numbering**          | Smart "no" column with consistent sequential numbering          |
 
 ## 📋 Requirements
@@ -75,7 +75,7 @@ A powerful and flexible DataTable component for Laravel Livewire that transforms
 - **PHP**: ^8.2
 - **Laravel**: ^12.0 || ^13.0
 - **Livewire**: ^4.0
-- **CSS Framework**: Tailwind CSS ^3.0+ OR Bootstrap 5+
+- **CSS Framework**: None required
 
 ### Browser Support
 
@@ -89,40 +89,17 @@ All modern browsers (Chrome, Firefox, Safari, Edge)
 composer require developerawam/livewire-datatable
 ```
 
-### 2. Configure Your CSS Framework
+### 2. Import the package stylesheet
 
-#### For Tailwind CSS
-
-**For Tailwind CSS v3:**
-
-Add the package's views to your Tailwind configuration:
-
-```js
-// tailwind.config.js
-module.exports = {
-  content: [
-    "./resources/**/*.blade.php",
-    "./resources/**/*.js",
-    "./vendor/developerawam/livewire-datatable/resources/views/*.blade.php",
-  ],
-};
-```
-
-**For Tailwind CSS v4+:**
-
-Use the `@source` directive in your `resources/css/app.css`:
+Add the native stylesheet to `resources/css/app.css`:
 
 ```css
-@import "tailwindcss";
-
-@source '../../vendor/developerawam/livewire-datatable/resources/views/*.blade.php';
+@import '../../vendor/developerawam/livewire-datatable/resources/css/livewire-datatable.css';
 ```
 
-This allows Tailwind CSS v4+ to automatically scan and generate styles for the datatable components.
-
-#### For Bootstrap 5+
-
-No additional configuration needed! Bootstrap is automatically detected and used.
+The package provides its own responsive styles and does not require Tailwind, Bootstrap,
+or another CSS framework. Framework and application classes can still be supplied through
+the `theme` configuration or the component's `theme` parameter.
 
 ### 3. (Optional) Publish Configuration
 
@@ -132,17 +109,7 @@ php artisan vendor:publish --tag="livewire-datatable-config"
 
 This allows you to customize default settings in `config/livewire-datatable.php`
 
-### 4. (Optional) Set Template System
-
-Choose your CSS framework template in `.env`:
-
-```env
-DATATABLE_TEMPLATE=tailwind    # Default
-# or
-DATATABLE_TEMPLATE=bootstrap
-```
-
-### 5. (Optional) Configure Schema Cache
+### 4. (Optional) Configure Schema Cache
 
 For production, schema introspection is cached to avoid repeated `information_schema` queries on every request:
 
@@ -152,7 +119,7 @@ DATATABLE_SCHEMA_CACHE_TTL=3600  # seconds, default 3600 (1 hour). Set 0 to disa
 
 Clear cache after migrations: `php artisan cache:forget livewire-datatable:schema:*` or call `DataTable::clearSchemaCache()`.
 
-### 6. (Optional) Configure Session Search
+### 5. (Optional) Configure Session Search
 
 Advanced filter & global search persist automatically in the Laravel session (per table):
 
@@ -903,62 +870,11 @@ Filter your data by date ranges with a dedicated modal for date/datetime/timesta
 'advanced_filter' => true,   // also enables date filter features
 ```
 
-#### Theme Classes (Tailwind)
+#### Styling
 
-All date filter elements are configurable in `config/livewire-datatable.php` under `theme`:
-
-```php
-'theme' => [
-    'date_filter_button' => 'inline-flex items-center gap-x-2 px-3 py-2 text-sm font-medium rounded-sm border ...',
-    'date_filter_button_icon' => 'size-4',
-    'date_filter_modal' => 'relative max-w-md w-full mx-4 bg-white dark:bg-gray-800 rounded-sm shadow-xl ...',
-    'date_filter_header' => 'flex items-center justify-between px-6 py-4 border-b ...',
-    'date_filter_title' => 'text-lg font-semibold text-gray-900 dark:text-white',
-    'date_filter_close' => 'inline-flex items-center text-sm font-medium ...',
-    'date_filter_body' => 'px-6 py-4 space-y-4',
-    'date_filter_column_label' => 'text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 block',
-    'date_filter_column_select' => 'w-full py-1.5 px-3 block border border-gray-300 ...',
-    'date_filter_date_row' => 'flex items-end gap-3',
-    'date_filter_date_group' => 'flex flex-col flex-1',
-    'date_filter_date_input' => 'py-1.5 px-3 block border border-gray-300 ...',
-    'date_filter_date_separator' => 'text-sm text-gray-500 dark:text-gray-400 pb-1.5',
-    'date_filter_footer' => 'flex items-center justify-end gap-2 px-6 py-4 border-t ...',
-    'date_filter_apply' => 'py-2 px-4 text-sm font-medium text-white bg-blue-600 rounded-sm ...',
-    'date_filter_reset' => 'py-2 px-4 text-sm font-medium text-gray-700 ...',
-    'date_filter_cancel' => 'py-2 px-4 text-sm font-medium text-gray-700 ...',
-    'date_filter_badge' => 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-blue-100 ...',
-    'date_filter_badge_remove' => 'text-blue-600 hover:text-blue-800 ...',
-]
-```
-
-#### Bootstrap Configuration
-
-```php
-'bootstrap_theme' => [
-    'date_filter_button' => 'btn btn-sm btn-outline-secondary',
-    'date_filter_button_icon' => '',
-    'date_filter_modal_backdrop' => 'modal-backdrop fade show',
-    'date_filter_modal_wrapper' => 'modal d-block',
-    'date_filter_modal_dialog' => 'modal-dialog modal-dialog-centered',
-    'date_filter_modal_content' => 'modal-content border shadow',
-    'date_filter_header' => 'modal-header',
-    'date_filter_title' => 'modal-title',
-    'date_filter_close' => 'btn-close',
-    'date_filter_body' => 'modal-body',
-    'date_filter_column_label' => 'form-label small text-secondary mb-1',
-    'date_filter_column_select' => 'form-select',
-    'date_filter_date_row' => 'd-flex align-items-end gap-3',
-    'date_filter_date_group' => 'd-flex flex-column flex-fill',
-    'date_filter_date_input' => 'form-control',
-    'date_filter_date_separator' => 'text-secondary pb-1 small',
-    'date_filter_footer' => 'modal-footer',
-    'date_filter_apply' => 'btn btn-sm btn-primary',
-    'date_filter_reset' => 'btn btn-sm btn-outline-secondary',
-    'date_filter_cancel' => 'btn btn-sm btn-secondary',
-    'date_filter_badge' => 'badge bg-primary bg-opacity-10 text-primary d-inline-flex ...',
-    'date_filter_badge_remove' => 'btn-close btn-close-sm',
-]
-```
+The date filter uses the package's native CSS. Override its `date_filter_*` class keys in
+`config/livewire-datatable.php` or through the component's `theme` parameter to add your own
+framework or application classes.
 
 ### Row Numbering ("no" Column)
 
@@ -1278,75 +1194,34 @@ All custom export modal elements are themeable via `config/livewire-datatable.ph
 ],
 ```
 
-All keys have dark mode variants included by default.
+The native stylesheet provides light and dark palettes; dark mode activates under a `.dark` ancestor.
 
 ## 🎨 Customization
 
-### Template System
+### Native CSS
 
-The DataTable supports multiple CSS frameworks. Switch between them easily:
+The component renders one native Blade layout and uses semantic `lwd-*` selectors. Import the
+package stylesheet once in `resources/css/app.css`:
 
-#### Available Templates
-
-- **tailwind** - Tailwind CSS (default)
-- **bootstrap** - Bootstrap 5+
-
-#### Switch Template
-
-Set in `config/livewire-datatable.php`:
-
-```php
-'template' => env('DATATABLE_TEMPLATE', 'tailwind'),
+```css
+@import '../../vendor/developerawam/livewire-datatable/resources/css/livewire-datatable.css';
 ```
 
-Or in `.env`:
+Tailwind, Bootstrap, and other frameworks are optional. Their classes can be appended with
+`theme` overrides, and application CSS can target the `lwd-*` selectors or the existing
+`data-class` attributes. The stylesheet is in the CSS `components` layer so framework utility
+classes can override its defaults.
 
-```env
-DATATABLE_TEMPLATE=bootstrap
+The primary colors can be changed without a framework:
+
+```css
+.lwd-wrapper {
+    --lwd-accent: #0f766e;
+    --lwd-border: #d4d4d8;
+}
 ```
 
-#### Bootstrap Pagination
-
-If you're using Bootstrap CSS framework instead of Tailwind CSS, you can configure Livewire to use Bootstrap pagination styles. See the [Livewire Bootstrap Pagination Documentation](https://livewire.laravel.com/docs/4.x/pagination#using-bootstrap-instead-of-tailwind) for detailed setup instructions.
-
-#### Bootstrap Configuration
-
-```php
-'bootstrap_theme' => [
-    'wrapper' => 'container-fluid card',
-    'table' => 'table table-hover table-sm',
-    'th' => 'table-light',
-    'th_sort_button' => 'btn btn-sm btn-ghost',
-
-    // Custom export modal
-    'custom_export_backdrop' => 'modal-backdrop fade show',
-    'custom_export_wrapper' => 'modal d-block',
-    'custom_export_dialog' => 'modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable',
-    'custom_export_content' => 'modal-content border shadow',
-    'custom_export_header' => 'modal-header',
-    'custom_export_title' => 'modal-title',
-    'custom_export_close' => 'btn-close',
-    'custom_export_body' => 'modal-body',
-    'custom_export_select_all' => 'd-flex gap-2 mb-3',
-    'custom_export_select_all_btn' => 'btn btn-sm btn-outline-primary',
-    'custom_export_deselect_all_btn' => 'btn btn-sm btn-outline-secondary',
-    'custom_export_group_title' => 'text-muted text-uppercase small fw-bold mb-2',
-    'custom_export_group_columns' => 'row g-2',
-    'custom_export_checkbox_col' => 'col-6 col-md-4',
-    'custom_export_checkbox_wrapper' => 'form-check',
-    'custom_export_checkbox' => 'form-check-input',
-    'custom_export_label' => 'form-check-label',
-    'custom_export_footer' => 'modal-footer d-flex justify-content-between',
-    'custom_export_type_wrapper' => 'd-flex align-items-center gap-2 flex-wrap',
-    'custom_export_type_label' => 'form-label mb-0 text-nowrap',
-    'custom_export_type_select' => 'form-select form-select-sm w-auto',
-    'custom_export_actions' => 'd-flex gap-2',
-    'custom_export_cancel' => 'btn btn-sm btn-secondary',
-    'custom_export_submit' => 'btn btn-sm btn-primary',
-]
-```
-
-### Theme Configuration
+### Theme Class Overrides
 
 Customize the default appearance via `config/livewire-datatable.php`.
 
@@ -1354,10 +1229,10 @@ Customize the default appearance via `config/livewire-datatable.php`.
 
 ```php
 'theme' => [
-    'table' => 'min-w-full divide-y divide-gray-200',
-    'th' => 'px-6 py-3 bg-gray-50 text-left text-xs font-medium',
-    'td' => 'px-6 py-4 whitespace-nowrap text-sm',
-    'tr' => 'hover:bg-gray-50 transition',
+    'table' => 'table table-hover',
+    'th' => 'text-start',
+    'td' => 'py-3',
+    'tr' => 'custom-row',
 ]
 ```
 
@@ -1367,10 +1242,10 @@ Style specific columns using column keys:
 
 ```php
 'theme' => [
-    'td_id' => 'font-mono text-gray-500 text-xs',
-    'td_email' => 'font-medium text-blue-600',
-    'td_status' => 'text-center font-semibold',
-    'td_actions' => 'text-right space-x-2',
+    'td_id' => 'font-monospace',
+    'td_email' => 'text-primary',
+    'td_status' => 'text-center',
+    'td_actions' => 'text-end',
 ]
 ```
 
@@ -1389,9 +1264,9 @@ public function render()
         'model' => User::class,
         'columns' => ['id' => 'ID', 'name' => 'Name'],
         'theme' => [
-            'table' => 'min-w-full divide-y divide-blue-200',
-            'tr' => 'hover:bg-blue-50',
-            'td_id' => 'font-mono text-gray-500',
+            'table' => 'table table-hover',
+            'tr' => 'custom-row',
+            'td_id' => 'font-monospace',
         ]
     ]);
 }
@@ -1408,7 +1283,7 @@ Use in view:
 
 ### Dark Mode Support
 
-Automatic dark mode support with Tailwind CSS. Simply add the `dark` class to your HTML element:
+Native dark mode styles are enabled when a `dark` ancestor is present:
 
 ```html
 <html class="dark">
@@ -1707,8 +1582,8 @@ protected $with = ['department', 'role'];
 
 **Styles not applying**
 
-- Verify Tailwind CSS is properly configured
-- Check that package views are in `tailwind.config.js` content array
+- Verify the package stylesheet is imported from `resources/css/app.css`
+- Check custom `theme` classes and CSS selectors against the rendered `data-class` attributes
 
 **Export not working**
 

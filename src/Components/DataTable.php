@@ -302,10 +302,7 @@ class DataTable extends Component
         $this->perPage = $this->normalizePerPage($perPage ?? $defaultPerPage, $defaultPerPage);
         $this->pageOptions = $this->includePerPageOption($this->pageOptions, $this->perPage);
 
-        // Load theme from config based on template and merge with any custom theme passed
-        $template = config('livewire-datatable.template', 'tailwind');
-        $themeKey = $template === 'bootstrap' ? 'bootstrap_theme' : 'theme';
-        $this->theme = array_merge(config("livewire-datatable.{$themeKey}", []), $theme);
+        $this->theme = array_merge(config('livewire-datatable.theme', []), $theme);
 
         // Initialize export settings from config
         $this->enableExport = config('livewire-datatable.export.enabled', true);
@@ -380,7 +377,7 @@ class DataTable extends Component
 
     public function getClass(string $element): string
     {
-        return $this->theme[$element] ?? '';
+        return trim('lwd-'.$element.' '.($this->theme[$element] ?? ''));
     }
 
     #[Computed]
@@ -1313,25 +1310,11 @@ class DataTable extends Component
 
     public function placeholder()
     {
-        $template = config('livewire-datatable.template', 'tailwind');
-        $viewName = match ($template) {
-            'bootstrap' => 'livewire-datatable::placeholders.templates.bootstrap.datatable',
-            'tailwind' => 'livewire-datatable::placeholders.templates.tailwind.datatable',
-            default => 'livewire-datatable::placeholders.templates.tailwind.datatable',
-        };
-
-        return view($viewName);
+        return view('livewire-datatable::placeholders.templates.native.datatable');
     }
 
     public function render()
     {
-        $template = config('livewire-datatable.template', 'tailwind');
-        $viewName = match ($template) {
-            'bootstrap' => 'livewire-datatable::templates.bootstrap.datatable',
-            'tailwind' => 'livewire-datatable::templates.tailwind.datatable',
-            default => 'livewire-datatable::templates.tailwind.datatable',
-        };
-
-        return view($viewName);
+        return view('livewire-datatable::templates.native.datatable');
     }
 }
