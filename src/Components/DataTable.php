@@ -13,6 +13,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Lazy;
 use Livewire\Attributes\Locked;
@@ -1036,6 +1037,11 @@ class DataTable extends Component
         return $columns;
     }
 
+    protected function isDateFilterableColumn(mixed $column): bool
+    {
+        return is_string($column) && array_key_exists($column, $this->dateFilterableColumns);
+    }
+
     protected function getDateFilterRelationColumns($model, string $relationPath): array
     {
         $parts = explode('.', $relationPath);
@@ -1101,7 +1107,15 @@ class DataTable extends Component
     public function applyDateFilter(): void
     {
         $this->validate([
-            'dateFilterColumn' => 'required|string',
+            'dateFilterColumn' => [
+                'required',
+                'string',
+                function ($attribute, $value, $fail): void {
+                    if (! $this->isDateFilterableColumn($value)) {
+                        $fail('The selected date filter column is invalid.');
+                    }
+                },
+            ],
             'dateFilterStart' => 'nullable|date',
             'dateFilterEnd' => ['nullable', 'date', function ($attribute, $value, $fail) {
                 if ($this->dateFilterStart && $value && $value < $this->dateFilterStart) {
@@ -1227,8 +1241,15 @@ class DataTable extends Component
         }
 
         // Apply date filter
-        if ($this->dateFilterEnabled && $this->dateFilterColumn) {
+        if ($this->dateFilterEnabled) {
             $column = $this->dateFilterColumn;
+
+            if (! $this->isDateFilterableColumn($column)) {
+                throw ValidationException::withMessages([
+                    'dateFilterColumn' => 'The selected date filter column is invalid.',
+                ]);
+            }
+
             if (str_contains($column, '.')) {
                 $parts = explode('.', $column);
                 $field = array_pop($parts);
