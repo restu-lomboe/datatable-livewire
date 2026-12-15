@@ -192,6 +192,11 @@ class ModelDataSource implements DataSourceInterface
         return $query->orderBy($field, $direction);
     }
 
+    public function applySortToQuery(Builder $query, string $field, string $direction): Builder
+    {
+        return $this->applySort($query, $field, $direction);
+    }
+
     protected function applySortWithRelation(Builder $query, string $field, string $direction): Builder
     {
         $parts = explode('.', $field);

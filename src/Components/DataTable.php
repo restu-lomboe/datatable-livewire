@@ -1240,10 +1240,12 @@ class DataTable extends Component
         }
 
         // Apply sorting
+        $this->ensureDataSourceInitialized();
+
         if (! empty($this->sortField) && in_array($this->sortField, $this->sortable)) {
-            $query->orderBy($this->sortField, $this->sortDirection);
+            $query = $this->dataSource->applySortToQuery($query, $this->sortField, $this->sortDirection);
         } elseif ($this->defaultSortField) {
-            $query->orderBy($this->defaultSortField, $this->defaultSortDirection);
+            $query = $this->dataSource->applySortToQuery($query, $this->defaultSortField, $this->defaultSortDirection);
         }
 
         return $query;
