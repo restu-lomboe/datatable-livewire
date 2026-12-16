@@ -492,7 +492,7 @@
 }
 
 .lwd-th {
-    padding: 0.75rem 1rem;
+    padding: 0.5rem 1rem;
     color: var(--lwd-muted);
     background: var(--lwd-muted-background);
     border-bottom: 1px solid var(--lwd-border);
@@ -548,7 +548,7 @@
 }
 
 .lwd-td {
-    padding: 0.875rem 1rem;
+    padding: 0.5rem 1rem;
     color: var(--lwd-foreground);
     white-space: nowrap;
 }
@@ -563,8 +563,8 @@
 .lwd-selection_header_checkbox,
 .lwd-custom_export_checkbox {
     display: inline-grid;
-    width: 1.1rem;
-    height: 1.1rem;
+    width: 0.8rem;
+    height: 0.8rem;
     flex: 0 0 auto;
     place-items: center;
     margin: 0;
@@ -572,7 +572,7 @@
     color: var(--lwd-accent-foreground);
     background: var(--lwd-background);
     border: 1px solid color-mix(in srgb, var(--lwd-muted) 38%, var(--lwd-border));
-    border-radius: 0.35rem;
+    border-radius: 0.2rem;
     cursor: pointer;
     transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
 }
