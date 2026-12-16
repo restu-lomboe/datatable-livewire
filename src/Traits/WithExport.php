@@ -36,7 +36,7 @@ trait WithExport
 
         // Build filename
         $filename = Str::slug(class_basename($this->model ?? 'DataTable'));
-        if ($this->filterDataSearch) {
+        if ($this->filterDataSearch && $this->isFeatureEnabled('advanced_filter')) {
             $filename .= '-filtered';
         }
         if ($this->dateFilterEnabled && $this->isFeatureEnabled('date_range')) {

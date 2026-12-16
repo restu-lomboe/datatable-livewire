@@ -475,7 +475,7 @@ trait WithRowSelection
     {
         return [
             'search' => $this->search,
-            'filter' => $this->filterDataSearch
+            'filter' => $this->filterDataSearch && $this->isFeatureEnabled('advanced_filter')
                 ? ['columns' => $this->filterBy, 'values' => $this->query]
                 : null,
             'date' => $this->dateFilterEnabled && $this->isFeatureEnabled('date_range')

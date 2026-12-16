@@ -236,7 +236,7 @@ return [
     | Advanced Filter
     |--------------------------------------------------------------------------
     |
-    | This option controls the visibility of the advanced filter.
+    | Controls whether advanced filtering is available globally.
     |
     */
     'advanced_filter' => true,

@@ -774,6 +774,22 @@ return [
 ];
 ```
 
+Override the setting for one table with the `features` mount parameter:
+
+```blade
+<livewire:livewire-datatable
+    :model="User::class"
+    :columns="$columns"
+    :features="['advanced_filter' => false]" />
+```
+
+When disabled, the filter panel and trigger are hidden, and stored advanced filters are not
+applied to the table or exports. The session data is preserved, so it is restored if the feature
+is enabled again. Clear it explicitly with the filter's Reset action before disabling if you do
+not want it restored later. The panel markup is in
+`livewire-datatable::partials.advanced-filter`; its published override is
+`resources/views/vendor/livewire-datatable/partials/advanced-filter.blade.php`.
+
 #### How It Works
 
 Users can:

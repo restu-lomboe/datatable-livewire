@@ -179,7 +179,7 @@ class DataTable extends Component
 
     protected function storeFilterSession(): void
     {
-        if (! config('livewire-datatable.session.enabled', true)) {
+        if (! config('livewire-datatable.session.enabled', true) || ! $this->isFeatureEnabled('advanced_filter')) {
             return;
         }
 
@@ -216,7 +216,7 @@ class DataTable extends Component
 
         try {
             $data = session()->get($this->getFilterSessionKey());
-            if (is_array($data)) {
+            if (is_array($data) && $this->isFeatureEnabled('advanced_filter')) {
                 $this->filterBy = $data['filterBy'] ?? $this->filterBy;
                 $this->query = $data['query'] ?? $this->query;
                 $this->filterDataSearch = $data['filterDataSearch'] ?? $this->filterDataSearch;
@@ -314,13 +314,13 @@ class DataTable extends Component
             [
                 'custom_export' => true,
                 'date_range' => (bool) config('livewire-datatable.date_filter.enabled', true),
+                'advanced_filter' => (bool) config('livewire-datatable.advanced_filter', true),
             ],
             (array) config('livewire-datatable.export.features', []),
             $features,
         );
 
-        // show filter button
-        $this->showFiterButton = config('livewire-datatable.advanced_filter', true);
+        $this->showFiterButton = $this->isFeatureEnabled('advanced_filter');
 
         // Initialize the appropriate data source
         $this->initializeDataSource();
@@ -817,6 +817,8 @@ class DataTable extends Component
 
     public function showFilter(): void
     {
+        $this->ensureFeatureEnabled('advanced_filter');
+
         $this->filter = true;
 
         // check if filterBy not empty
@@ -838,6 +840,8 @@ class DataTable extends Component
 
     public function filterData(): void
     {
+        $this->ensureFeatureEnabled('advanced_filter');
+
         $this->resetValidation();
 
         $validColumns = array_keys($this->filterByColumn);
@@ -886,6 +890,8 @@ class DataTable extends Component
 
     public function addFilter(): void
     {
+        $this->ensureFeatureEnabled('advanced_filter');
+
         // check if filterByColumn count == filterBy count
         // button should be disabled
 
@@ -916,6 +922,8 @@ class DataTable extends Component
 
     public function deleteFilter(int $index): void
     {
+        $this->ensureFeatureEnabled('advanced_filter');
+
         if (count($this->filterByColumn) == count($this->query)) {
             $this->disabledAddFilterButton = false;
         }
@@ -932,7 +940,7 @@ class DataTable extends Component
         $this->filterBy = array_values($this->filterBy);
         $this->query = array_values($this->query);
 
-        if ($this->filterDataSearch) {
+        if ($this->filterDataSearch && $this->isFeatureEnabled('advanced_filter')) {
             $this->resetPage();
             $this->clearSelectionOnQueryChange();
         }
@@ -1233,7 +1241,7 @@ class DataTable extends Component
         $query = $this->buildScopedQuery();
 
         // Apply advanced filters (if active)
-        if ($this->filterDataSearch) {
+        if ($this->filterDataSearch && $this->isFeatureEnabled('advanced_filter')) {
             foreach ($this->filterBy as $i => $column) {
                 $column = trim((string) $column);
                 $values = $this->parseFilterValues((string) ($this->query[$i] ?? ''));
@@ -1309,7 +1317,7 @@ class DataTable extends Component
     #[Computed]
     protected function getQuery()
     {
-        $useManualQuery = $this->filterDataSearch
+        $useManualQuery = ($this->filterDataSearch && $this->isFeatureEnabled('advanced_filter'))
             || ($this->dateFilterEnabled && $this->isFeatureEnabled('date_range'));
 
         if ($useManualQuery) {
