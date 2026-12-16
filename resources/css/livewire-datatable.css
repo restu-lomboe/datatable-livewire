@@ -344,6 +344,11 @@
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--lwd-accent) 18%, transparent);
 }
 
+.lwd-search_input:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
 .lwd-filter_button,
 .lwd-filter_add_button,
 .lwd-filter_reset_button,
