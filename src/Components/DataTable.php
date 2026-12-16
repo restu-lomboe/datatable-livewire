@@ -784,6 +784,26 @@ class DataTable extends Component
             }
         }
 
+        $filterLabels = method_exists($model, 'getDataTableFilterLabels')
+            ? $model->getDataTableFilterLabels()
+            : [];
+
+        if (! is_array($filterLabels)) {
+            throw new \UnexpectedValueException('DataTable filter labels must be returned as an array.');
+        }
+
+        foreach ($columns as $key => $label) {
+            if (! array_key_exists($key, $filterLabels)) {
+                continue;
+            }
+
+            if (! is_string($filterLabels[$key])) {
+                throw new \UnexpectedValueException("DataTable filter label for [{$key}] must be a string.");
+            }
+
+            $columns[$key] = $filterLabels[$key];
+        }
+
         return $columns;
     }
 

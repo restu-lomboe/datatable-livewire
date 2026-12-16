@@ -821,6 +821,34 @@ Users can:
 - Add multiple conditions (AND logic)
 - Reset all filters at once
 
+#### Custom Column Labels
+
+Use the package trait on a model and return a map from database column names to display labels.
+Unmapped columns keep their generated labels. Relation columns can be overridden with dotted keys
+when the relation is included in the model's eager loads.
+
+```php
+use Developerawam\LivewireDatatable\Traits\HasDataTableFilterLabels;
+use Illuminate\Database\Eloquent\Model;
+
+class User extends Model
+{
+    use HasDataTableFilterLabels;
+
+    public function getDataTableFilterLabels(): array
+    {
+        return [
+            'first_name' => 'Nama depan',
+            'last_name' => 'Nama belakang',
+            'profile.phone' => 'Nomor telepon',
+        ];
+    }
+}
+```
+
+Only labels for columns already available to the advanced filter are applied. The underlying
+column keys remain unchanged, so this affects the selector text only—not filtering or query behavior.
+
 #### Multiple Values in One Column
 
 A single filter row supports multiple search terms separated by commas. Values within the same row
