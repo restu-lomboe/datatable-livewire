@@ -85,6 +85,9 @@ class DataTable extends Component
 
     public $exportTypes = [];
 
+    #[Locked]
+    public $features = [];
+
     public $showCustomExport = false;
 
     public $customExportColumns = [];
@@ -246,7 +249,7 @@ class DataTable extends Component
         }
     }
 
-    public function mount($model = null, $apiConfig = null, $scope = null, $columns = [], $scopeParams = [], $searchable = [], $unsortable = [], $theme = [], $customColumns = [], $formatters = [], $formatterOptions = [], $defaultSortField = 'created_at', $defaultSortDirection = 'desc', $excludeColumns = [], $search = '', $rowKey = null, $exportRowConditions = null, $exportRowStyles = null, $perPage = null): void
+    public function mount($model = null, $apiConfig = null, $scope = null, $columns = [], $scopeParams = [], $searchable = [], $unsortable = [], $theme = [], $customColumns = [], $formatters = [], $formatterOptions = [], $defaultSortField = 'created_at', $defaultSortDirection = 'desc', $excludeColumns = [], $search = '', $rowKey = null, $exportRowConditions = null, $exportRowStyles = null, $perPage = null, array $features = []): void
     {
         if (! $model && ! $apiConfig) {
             throw new \InvalidArgumentException('Either model or apiConfig must be provided');
@@ -307,6 +310,14 @@ class DataTable extends Component
         // Initialize export settings from config
         $this->enableExport = config('livewire-datatable.export.enabled', true);
         $this->exportTypes = config('livewire-datatable.export.types', ['excel', 'pdf']);
+        $this->features = array_merge(
+            [
+                'custom_export' => true,
+                'date_range' => (bool) config('livewire-datatable.date_filter.enabled', true),
+            ],
+            (array) config('livewire-datatable.export.features', []),
+            $features,
+        );
 
         // show filter button
         $this->showFiterButton = config('livewire-datatable.advanced_filter', true);
@@ -601,6 +612,8 @@ class DataTable extends Component
 
     public function showCustomExportPanel(): void
     {
+        $this->ensureFeatureEnabled('custom_export');
+
         $this->customExportColumns = array_keys($this->exportColumns);
         $this->customExportType = 'excel';
         $this->customExportPaperSize = config('livewire-datatable.export.paper_size', 'a4');
@@ -616,6 +629,8 @@ class DataTable extends Component
 
     public function toggleCustomExportColumn(string $column): void
     {
+        $this->ensureFeatureEnabled('custom_export');
+
         if (in_array($column, $this->customExportColumns)) {
             $this->customExportColumns = array_values(array_filter($this->customExportColumns, fn ($c) => $c !== $column));
         } else {
@@ -625,16 +640,22 @@ class DataTable extends Component
 
     public function selectAllExportColumns(): void
     {
+        $this->ensureFeatureEnabled('custom_export');
+
         $this->customExportColumns = array_keys($this->exportColumns);
     }
 
     public function deselectAllExportColumns(): void
     {
+        $this->ensureFeatureEnabled('custom_export');
+
         $this->customExportColumns = [];
     }
 
     public function customExport()
     {
+        $this->ensureFeatureEnabled('custom_export');
+
         $this->validate([
             'customExportColumns' => 'required|array|min:1',
             'customExportType' => 'required|in:excel,pdf',
@@ -651,6 +672,18 @@ class DataTable extends Component
         $this->closeCustomExport();
 
         return $this->export($type, $columns, $paperSize, $orientation);
+    }
+
+    public function isFeatureEnabled(string $feature): bool
+    {
+        return (bool) ($this->features[$feature] ?? false);
+    }
+
+    protected function ensureFeatureEnabled(string $feature): void
+    {
+        if (! $this->isFeatureEnabled($feature)) {
+            throw new \LogicException("The [{$feature}] feature is disabled for this datatable.");
+        }
     }
 
     #[Computed]
@@ -1075,6 +1108,8 @@ class DataTable extends Component
 
     public function showDateFilterPanel(): void
     {
+        $this->ensureFeatureEnabled('date_range');
+
         $this->showDateFilter = true;
     }
 
@@ -1103,6 +1138,8 @@ class DataTable extends Component
 
     public function applyDateFilter(): void
     {
+        $this->ensureFeatureEnabled('date_range');
+
         $this->validate([
             'dateFilterColumn' => [
                 'required',
@@ -1238,7 +1275,7 @@ class DataTable extends Component
         }
 
         // Apply date filter
-        if ($this->dateFilterEnabled) {
+        if ($this->dateFilterEnabled && $this->isFeatureEnabled('date_range')) {
             $column = $this->dateFilterColumn;
 
             if (! $this->isDateFilterableColumn($column)) {
@@ -1272,7 +1309,8 @@ class DataTable extends Component
     #[Computed]
     protected function getQuery()
     {
-        $useManualQuery = $this->filterDataSearch || $this->dateFilterEnabled;
+        $useManualQuery = $this->filterDataSearch
+            || ($this->dateFilterEnabled && $this->isFeatureEnabled('date_range'));
 
         if ($useManualQuery) {
             $query = $this->buildFilteredQuery();

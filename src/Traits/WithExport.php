@@ -39,7 +39,7 @@ trait WithExport
         if ($this->filterDataSearch) {
             $filename .= '-filtered';
         }
-        if ($this->dateFilterEnabled) {
+        if ($this->dateFilterEnabled && $this->isFeatureEnabled('date_range')) {
             $filename .= '-date-filtered';
         }
         if (! empty($this->search)) {

@@ -867,8 +867,24 @@ Filter your data by date ranges with a dedicated modal for date/datetime/timesta
 
 ```php
 // config/livewire-datatable.php
-'advanced_filter' => true,   // also enables date filter features
+'date_filter' => [
+    'enabled' => false,
+],
 ```
+
+The date range filter is enabled by default and can also be disabled for one table:
+
+```blade
+<livewire:livewire-datatable
+    :model="User::class"
+    :columns="$columns"
+    :features="['date_range' => false]" />
+```
+
+The per-table `features` value overrides `date_filter.enabled`. Date range and `advanced_filter`
+are independent; disabling one does not disable the other. The modal markup is in
+`livewire-datatable::partials.date-range-filter`; its published override is
+`resources/views/vendor/livewire-datatable/partials/date-range-filter.blade.php`.
 
 #### Styling
 
@@ -1155,6 +1171,32 @@ Choose exactly which columns to export and configure PDF output settings per-exp
 5. Choose export type: **Excel** or **PDF**
 6. For PDF: optionally choose **Paper Size** (A4, Letter, Legal) and **Orientation** (Portrait, Landscape)
 7. Click **Export** — file downloads automatically
+
+#### Enable or Disable Custom Export
+
+Custom Export is enabled by default. Change the global default in `config/livewire-datatable.php`:
+
+```php
+'export' => [
+    'features' => [
+        'custom_export' => false,
+    ],
+],
+```
+
+Override the feature for an individual table with the `features` mount parameter:
+
+```blade
+<livewire:livewire-datatable
+    :model="User::class"
+    :columns="$columns"
+    :features="['custom_export' => false]" />
+```
+
+The per-table value overrides the config default. Disabling `custom_export` hides and disables
+the column-selection modal without disabling standard Excel/PDF export. The modal markup lives
+in `livewire-datatable::partials.custom-export`; its published override is
+`resources/views/vendor/livewire-datatable/partials/custom-export.blade.php`.
 
 #### Smart Column Detection
 

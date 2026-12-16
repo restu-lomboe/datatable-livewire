@@ -35,6 +35,9 @@ return [
     */
     'export' => [
         'enabled' => true,
+        'features' => [
+            'custom_export' => true,
+        ],
         'types' => ['excel', 'pdf'], // supported types: 'excel', 'pdf'
         'orientation' => 'portrait', // portrait or landscape
         'paper_size' => 'a4',
@@ -237,6 +240,18 @@ return [
     |
     */
     'advanced_filter' => true,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Date Range Filter
+    |--------------------------------------------------------------------------
+    |
+    | Controls the date range filter independently from the advanced filter.
+    |
+    */
+    'date_filter' => [
+        'enabled' => true,
+    ],
 
     /*
     |--------------------------------------------------------------------------

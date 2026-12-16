@@ -135,7 +135,7 @@
 
                 </div>
                 <div data-class="controls_layout_bottom" @class([$this->getClass('controls_layout_bottom')])>
-                    @if ($dateFilterEnabled && $dateFilterColumn)
+                    @if ($this->isFeatureEnabled('date_range') && $dateFilterEnabled && $dateFilterColumn)
                         <div data-class="date_filter_badge" @class([$this->getClass('date_filter_badge')])>
                             <span>{{ $this->dateFilterableColumns[$dateFilterColumn] ?? $dateFilterColumn }}:
                                 {{ $dateFilterStart ?: '...' }} &mdash; {{ $dateFilterEnd ?: '...' }}</span>
@@ -154,7 +154,7 @@
                             </svg>
                         </button>
                     @endif
-                    @if ($model !== null && count($this->dateFilterableColumns) > 0)
+                    @if ($this->isFeatureEnabled('date_range') && $model !== null && count($this->dateFilterableColumns) > 0)
                         <button type="button" wire:click="showDateFilterPanel" data-class="date_filter_button"
                             @class([$this->getClass('date_filter_button')]) title="Date Filter">
                             <svg data-class="date_filter_button_icon" @class([$this->getClass('date_filter_button_icon')])
@@ -202,7 +202,7 @@
                                             {!! config('livewire-datatable.export.dropdown.' . $type . '_text', 'Export ' . ucfirst($type)) !!}
                                         </button>
                                     @endforeach
-                                    @if ($model)
+                                    @if ($model && $this->isFeatureEnabled('custom_export'))
                                         <div class="lwd-export-dropdown-divider"></div>
                                         <button wire:click="showCustomExportPanel" @click="open = false"
                                             type="button" @class([
@@ -234,81 +234,8 @@
                     </div>
                 </div>
 
-                @if ($showDateFilter)
-                    <div wire:transition data-class="modal_backdrop" @class([$this->getClass('modal_backdrop')])
-                        wire:click.self="closeDateFilterPanel">
-                        <div data-class="date_filter_modal" @class([$this->getClass('date_filter_modal')])>
-                            <div data-class="date_filter_header" @class([$this->getClass('date_filter_header')])>
-                                <div data-class="date_filter_heading" @class([$this->getClass('date_filter_heading')])>
-                                    <span class="lwd-date_filter_heading_icon" aria-hidden="true">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                                            viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                            <rect x="3" y="5" width="18" height="16" rx="2" />
-                                            <path d="M16 3v4M8 3v4M3 11h18" />
-                                        </svg>
-                                    </span>
-                                    <div class="lwd-date_filter_heading_copy">
-                                        <h3 data-class="date_filter_title" @class([$this->getClass('date_filter_title')])>Date Range Filter</h3>
-                                        <p class="lwd-date_filter_description">Choose a date column and range to narrow the results.</p>
-                                    </div>
-                                </div>
-                                <button type="button" wire:click="closeDateFilterPanel"
-                                    data-class="date_filter_close" @class([$this->getClass('date_filter_close')])>
-                                    <svg class="lwd-icon" xmlns="http://www.w3.org/2000/svg" width="24"
-                                        height="24" viewBox="0 0 24 24">
-                                        <path fill="currentColor"
-                                            d="m12 13.4l-4.9 4.9q-.275.275-.7.275t-.7-.275t-.275-.7t.275-.7l4.9-4.9l-4.9-4.9q-.275-.275-.275-.7t.275-.7t.7-.275t.7.275l4.9 4.9l4.9-4.9q.275-.275.7-.275t.7.275t.275.7t-.275.7L13.4 12l4.9 4.9q.275.275.275.7t-.275.7t-.7.275t-.7-.275z" />
-                                    </svg>
-                                </button>
-                            </div>
-                            <div data-class="date_filter_body" @class([$this->getClass('date_filter_body')])>
-                                <div>
-                                    <label data-class="date_filter_column_label"
-                                        @class([$this->getClass('date_filter_column_label')])>Column</label>
-                                    <select wire:model.live="dateFilterColumn" data-class="date_filter_column_select"
-                                        @class([$this->getClass('date_filter_column_select')])>
-                                        <option value="">Choose column...</option>
-                                        @foreach ($this->dateFilterableColumns as $key => $label)
-                                            <option value="{{ $key }}">{{ $label }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                @if ($dateFilterColumn)
-                                    <div data-class="date_filter_date_row" @class([$this->getClass('date_filter_date_row')])>
-                                        <div data-class="date_filter_date_group" @class([$this->getClass('date_filter_date_group')])>
-                                            <label data-class="date_filter_column_label"
-                                                @class([$this->getClass('date_filter_column_label')])>Start</label>
-                                            <input type="date" wire:model.live.debounce.300ms="dateFilterStart"
-                                                data-class="date_filter_date_input" @class([$this->getClass('date_filter_date_input')])>
-                                        </div>
-                                        <span data-class="date_filter_date_separator"
-                                            @class([$this->getClass('date_filter_date_separator')]) aria-hidden="true">
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                                <path d="M5 12h14m-6-6 6 6-6 6" />
-                                            </svg>
-                                        </span>
-                                        <div data-class="date_filter_date_group" @class([$this->getClass('date_filter_date_group')])>
-                                            <label data-class="date_filter_column_label"
-                                                @class([$this->getClass('date_filter_column_label')])>End</label>
-                                            <input type="date" wire:model.live.debounce.300ms="dateFilterEnd"
-                                                data-class="date_filter_date_input" @class([$this->getClass('date_filter_date_input')])>
-                                            @error('dateFilterEnd')
-                                                <p class="lwd-error-message">{{ $message }}</p>
-                                            @enderror
-                                        </div>
-                                    </div>
-                                @endif
-                            </div>
-                            <div data-class="date_filter_footer" @class([$this->getClass('date_filter_footer')])>
-                                <button type="button" wire:loading.attr="disabled" wire:click="resetDateFilter"
-                                    data-class="date_filter_reset" @class([$this->getClass('date_filter_reset')])>Reset</button>
-                                <button type="button" wire:loading.attr="disabled" wire:click="applyDateFilter"
-                                    data-class="date_filter_apply" @class([$this->getClass('date_filter_apply')])>Apply</button>
-                            </div>
-                        </div>
-                    </div>
+                @if ($showDateFilter && $this->isFeatureEnabled('date_range'))
+                    @include('livewire-datatable::partials.date-range-filter', ['table' => $this])
                 @endif
             </div>
             @if ($this->hasSelection())
@@ -486,126 +413,7 @@
         </div>
     </div>
 
-    @if ($showCustomExport)
-        <div wire:transition data-class="modal_backdrop" @class([$this->getClass('modal_backdrop')])
-            wire:click.self="closeCustomExport">
-            <div data-class="custom_export_modal" @class([$this->getClass('custom_export_modal')])>
-                <div data-class="custom_export_header" @class([$this->getClass('custom_export_header')])>
-                    <div class="lwd-date_filter_heading">
-                        <div class="lwd-date_filter_heading_icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M12 16V4m0 0 4 4m-4-4L8 8" />
-                                <path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" />
-                            </svg>
-                        </div>
-                        <div class="lwd-date_filter_heading_copy">
-                            <h3 data-class="custom_export_title"
-                                @class([$this->getClass('custom_export_title'), 'lwd-date_filter_title'])>Custom Export</h3>
-                            <p class="lwd-date_filter_description">Choose the columns and format for your export.</p>
-                        </div>
-                    </div>
-                    <button type="button" wire:click="closeCustomExport" aria-label="Close custom export"
-                        data-class="custom_export_close" @class([$this->getClass('custom_export_close'), 'lwd-date_filter_close'])>
-                        <svg class="lwd-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                            viewBox="0 0 24 24">
-                            <path fill="currentColor"
-                                d="m12 13.4l-4.9 4.9q-.275.275-.7.275t-.7-.275t-.275-.7t.275-.7l4.9-4.9l-4.9-4.9q-.275-.275-.275-.7t.275-.7t.7-.275t.7.275l4.9 4.9l4.9-4.9q.275-.275.7-.275t.7.275t.275.7t-.275.7L13.4 12l4.9 4.9q.275.275.275.7t-.275.7t-.7.275t-.7-.275z" />
-                        </svg>
-                    </button>
-                </div>
-
-                <div data-class="custom_export_body" @class([$this->getClass('custom_export_body')])>
-                    <div class="lwd-custom_export_toolbar">
-                        <span class="lwd-custom_export_selection_count">
-                            {{ count($customExportColumns) }} of {{ count($this->exportColumns) }} columns selected
-                        </span>
-                        <div data-class="custom_export_select_all" @class([$this->getClass('custom_export_select_all')])>
-                            <button type="button" wire:click="selectAllExportColumns"
-                                data-class="custom_export_select_all_btn" @class([$this->getClass('custom_export_select_all_btn')])>
-                                Select all
-                            </button>
-                            <button type="button" wire:click="deselectAllExportColumns"
-                                data-class="custom_export_deselect_all_btn" @class([$this->getClass('custom_export_deselect_all_btn')])>
-                                Clear
-                            </button>
-                        </div>
-                    </div>
-
-                    <div data-class="custom_export_columns" @class([$this->getClass('custom_export_columns')])>
-                        @php $grouped = []; @endphp
-                        @foreach ($this->exportColumns as $key => $label)
-                            @php
-                                $group = str_contains($key, '.') ? Str::before($key, '.') : 'Main Table';
-                                $grouped[$group][] = ['key' => $key, 'label' => $label];
-                            @endphp
-                        @endforeach
-
-                        @foreach ($grouped as $group => $cols)
-                            <div data-class="custom_export_group" @class([$this->getClass('custom_export_group')])>
-                                <p data-class="custom_export_group_title" @class([$this->getClass('custom_export_group_title')])>
-                                    {{ Str::headline($group) }}</p>
-                                <div data-class="custom_export_group_columns" @class([$this->getClass('custom_export_group_columns')])>
-                                    @foreach ($cols as $col)
-                                        <label data-class="custom_export_label" @class([$this->getClass('custom_export_label')])>
-                                            <input type="checkbox"
-                                                wire:click="toggleCustomExportColumn('{{ $col['key'] }}')"
-                                                {{ in_array($col['key'], $customExportColumns) ? 'checked' : '' }}
-                                                data-class="custom_export_checkbox" @class([$this->getClass('custom_export_checkbox')])>
-                                            <span>{{ $col['label'] }}</span>
-                                        </label>
-                                    @endforeach
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
-
-                <div data-class="custom_export_footer" @class([$this->getClass('custom_export_footer')])>
-                    <div data-class="custom_export_type_wrapper" @class([$this->getClass('custom_export_type_wrapper')])>
-                        <label class="lwd-custom_export_option">
-                            <span data-class="custom_export_type_label"
-                                @class([$this->getClass('custom_export_type_label')])>Format</span>
-                            <select wire:model.live="customExportType" name="custom_export_type"
-                                data-class="custom_export_type_select" @class([$this->getClass('custom_export_type_select')])>
-                                <option value="excel">Excel</option>
-                                <option value="pdf">PDF</option>
-                            </select>
-                        </label>
-                        @if ($customExportType === 'pdf')
-                            <label class="lwd-custom_export_option">
-                                <span data-class="custom_export_type_label"
-                                    @class([$this->getClass('custom_export_type_label')])>Paper size</span>
-                                <select wire:model="customExportPaperSize"
-                                    name="custom_export_paper_size" data-class="custom_export_type_select"
-                                    @class([$this->getClass('custom_export_type_select')])>
-                                    <option value="a4">A4</option>
-                                    <option value="letter">Letter</option>
-                                    <option value="legal">Legal</option>
-                                    <option value="a3">A3</option>
-                                    <option value="a5">A5</option>
-                                </select>
-                            </label>
-                            <label class="lwd-custom_export_option">
-                                <span data-class="custom_export_type_label"
-                                    @class([$this->getClass('custom_export_type_label')])>Orientation</span>
-                                <select wire:model="customExportOrientation"
-                                    name="custom_export_orientation" data-class="custom_export_type_select"
-                                    @class([$this->getClass('custom_export_type_select')])>
-                                    <option value="portrait">Portrait</option>
-                                    <option value="landscape">Landscape</option>
-                                </select>
-                            </label>
-                        @endif
-                    </div>
-                    <div data-class="custom_export_actions" @class([$this->getClass('custom_export_actions')])>
-                        <button type="button" wire:click="closeCustomExport" data-class="custom_export_cancel"
-                            @class([$this->getClass('custom_export_cancel')])>Cancel</button>
-                        <button type="button" wire:click="customExport" wire:loading.attr="disabled"
-                            data-class="custom_export_submit" @class([$this->getClass('custom_export_submit')])>Export</button>
-                    </div>
-                </div>
-            </div>
-        </div>
+    @if ($showCustomExport && $this->isFeatureEnabled('custom_export'))
+        @include('livewire-datatable::partials.custom-export', ['table' => $this])
     @endif
 </div>
