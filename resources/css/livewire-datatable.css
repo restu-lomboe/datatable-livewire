@@ -1222,9 +1222,6 @@
         border-bottom: 1px solid var(--lwd-border);
     }
 
-    .lwd-search_wrapper,
-    .lwd-controls_layout_top,
-    .lwd-controls_layout_bottom,
     .lwd-custom_export_footer {
         align-items: stretch;
         flex-direction: column;
@@ -1232,20 +1229,121 @@
 
     .lwd-search_wrapper {
         display: flex;
+        align-items: stretch;
+        flex-direction: column;
+        gap: 0.75rem;
+        padding: 0.75rem;
+    }
+
+    .lwd-controls_layout_top {
+        align-items: center;
+        flex-direction: row;
+        width: 100%;
     }
 
     .lwd-controls_layout_bottom {
         justify-content: flex-start;
+        align-items: center;
+        flex-direction: row;
+        flex-wrap: wrap;
+        width: 100%;
+    }
+
+    .lwd-date_filter_badge {
+        max-width: 100%;
+        min-width: 0;
+        flex-wrap: wrap;
     }
 
     .lwd-search_input_wrapper {
-        flex: 1 1 auto;
+        flex: 1 1 100%;
         min-width: 0;
         width: 100%;
     }
 
+    .lwd-search_input {
+        box-sizing: border-box;
+    }
+
     .lwd-table {
         min-width: 40rem;
+    }
+
+    .lwd-table_wrapper_cards {
+        overflow: visible;
+        background: transparent;
+        border-bottom: 0;
+    }
+
+    .lwd-table_wrapper_cards .lwd-table {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        border-collapse: separate;
+    }
+
+    .lwd-table_wrapper_cards .lwd-thead {
+        display: none;
+    }
+
+    .lwd-table_wrapper_cards .lwd-tbody {
+        display: grid;
+        gap: 0.75rem;
+    }
+
+    .lwd-table_wrapper_cards .lwd-tbody tr {
+        display: block;
+        overflow: hidden;
+        border: 1px solid var(--lwd-border);
+        border-radius: 0.75rem;
+        background: var(--lwd-background);
+    }
+
+    .lwd-table_wrapper_cards .lwd-td {
+        display: grid;
+        width: auto;
+        min-width: 0;
+        grid-template-columns: minmax(5.5rem, 34%) minmax(0, 1fr);
+        align-items: start;
+        gap: 0.75rem;
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid var(--lwd-border);
+        overflow-wrap: anywhere;
+        white-space: normal;
+    }
+
+    .lwd-table_wrapper_cards .lwd-td::before {
+        content: attr(data-label);
+        color: var(--lwd-muted);
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .lwd-table_wrapper_cards .lwd-td:last-child {
+        border-bottom: 0;
+    }
+
+    .lwd-table_wrapper_cards .lwd-selection_td {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        text-align: left;
+    }
+
+    .lwd-table_wrapper_cards .lwd-selection_td::before {
+        content: none;
+    }
+
+    .lwd-table_wrapper_cards [data-empty-row] {
+        overflow: visible;
+        border: 0;
+        background: transparent;
+    }
+
+    .lwd-table_wrapper_cards [data-empty-row] .lwd-td {
+        display: block;
+        padding: 1.5rem;
+        border: 0;
     }
 
     .lwd-pagination_wrapper,
@@ -1255,17 +1353,30 @@
         flex-direction: column;
     }
 
+    .lwd-pagination_wrapper {
+        padding: 0.75rem;
+    }
+
     .lwd-pagination {
         align-items: stretch;
         flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .lwd-pagination_info {
+        text-align: center;
     }
 
     .lwd-pagination_pages {
-        display: none;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
     }
 
     .lwd-pagination_controls {
-        justify-content: space-between;
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
     }
 
     .lwd-custom_export_group_columns {
@@ -1320,6 +1431,27 @@
     .lwd-controls_layout_bottom {
         justify-content: flex-start;
         flex-wrap: wrap;
+    }
+
+    .lwd-pagination {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .lwd-pagination_info {
+        flex: 1 1 100%;
+        text-align: center;
+    }
+
+    .lwd-pagination_controls {
+        max-width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .lwd-pagination_pages {
+        flex-wrap: wrap;
+        justify-content: center;
     }
 }
 

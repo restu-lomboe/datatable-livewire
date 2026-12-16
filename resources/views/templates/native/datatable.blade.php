@@ -168,7 +168,11 @@
                     </div>
                 </div>
             @endif
-            <div data-class="table_wrapper" @class([$this->getClass('table_wrapper')])>
+            <div data-class="table_wrapper" data-responsive-mode="{{ $responsiveMode }}"
+                @class([
+                    $this->getClass('table_wrapper'),
+                    $responsiveMode === 'cards' ? 'lwd-table_wrapper_cards' : '',
+                ])>
                 <table data-class="table" @class([$this->getClass('table')])>
                     <thead data-class="thead" @class([$this->getClass('thead')])>
                         <tr data-class="thead_row" @class([$this->getClass('thead_row')])>
@@ -242,10 +246,11 @@
                             ]) wire:key="row-{{ $item->id ?? $index }}"
                                 id="row-{{ $item->id ?? $index }}">
                                 @foreach ($columns as $key => $column)
-                                    <td @class([
-                                        $this->getClass('td'),
-                                        $this->isCheckboxColumn($key) ? $this->getClass('selection_td') : '',
-                                    ]) wire:key="cell-{{ $key }}">
+                                    <td data-label="{{ $this->isCheckboxColumn($key) ? '' : $column }}"
+                                        @class([
+                                            $this->getClass('td'),
+                                            $this->isCheckboxColumn($key) ? $this->getClass('selection_td') : '',
+                                        ]) wire:key="cell-{{ $key }}">
                                         <div data-class="td_{{ $key }}" @class([$this->getClass("td_{$key}")])>
                                             @if (isset($customColumns[$key]) && view()->exists($customColumns[$key]))
                                                 @include($customColumns[$key], [
@@ -283,7 +288,7 @@
                                 @endforeach
                             </tr>
                         @empty
-                            <tr>
+                            <tr data-empty-row>
                                 <td colspan="{{ count($columns) }}" data-class="empty_wrapper"
                                     @class([$this->getClass('empty_wrapper')])>
                                     <div data-class="empty_content" @class([$this->getClass('empty_content')])>

@@ -233,6 +233,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Responsive Table Mode
+    |--------------------------------------------------------------------------
+    |
+    | Choose horizontal scrolling or card rows on small screens. Supported
+    | modes are "scroll" and "cards"; cards are only used below 640px.
+    |
+    */
+    'responsive' => [
+        'mode' => 'scroll',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Advanced Filter
     |--------------------------------------------------------------------------
     |

@@ -88,6 +88,9 @@ class DataTable extends Component
     #[Locked]
     public $features = [];
 
+    #[Locked]
+    public string $responsiveMode = 'scroll';
+
     public $showCustomExport = false;
 
     public $customExportColumns = [];
@@ -249,11 +252,19 @@ class DataTable extends Component
         }
     }
 
-    public function mount($model = null, $apiConfig = null, $scope = null, $columns = [], $scopeParams = [], $searchable = [], $unsortable = [], $theme = [], $customColumns = [], $formatters = [], $formatterOptions = [], $defaultSortField = 'created_at', $defaultSortDirection = 'desc', $excludeColumns = [], $search = '', $rowKey = null, $exportRowConditions = null, $exportRowStyles = null, $perPage = null, array $features = []): void
+    public function mount($model = null, $apiConfig = null, $scope = null, $columns = [], $scopeParams = [], $searchable = [], $unsortable = [], $theme = [], $customColumns = [], $formatters = [], $formatterOptions = [], $defaultSortField = 'created_at', $defaultSortDirection = 'desc', $excludeColumns = [], $search = '', $rowKey = null, $exportRowConditions = null, $exportRowStyles = null, $perPage = null, array $features = [], ?string $responsiveMode = null): void
     {
         if (! $model && ! $apiConfig) {
             throw new \InvalidArgumentException('Either model or apiConfig must be provided');
         }
+
+        $responsiveMode = $responsiveMode ?? config('livewire-datatable.responsive.mode', 'scroll');
+
+        if (! is_string($responsiveMode) || ! in_array($responsiveMode, ['scroll', 'cards'], true)) {
+            throw new \InvalidArgumentException('The responsive mode must be either "scroll" or "cards".');
+        }
+
+        $this->responsiveMode = $responsiveMode;
 
         if ($model) {
             if (! class_exists($model)) {

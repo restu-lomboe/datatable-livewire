@@ -101,6 +101,27 @@ The package provides its own responsive styles and does not require Tailwind, Bo
 or another CSS framework. Framework and application classes can still be supplied through
 the `theme` configuration or the component's `theme` parameter.
 
+#### Responsive table mode
+
+Tables use horizontal scrolling on small screens by default. To show each row as a card below
+640px instead, set the global config or override it for one table:
+
+```php
+// config/livewire-datatable.php
+'responsive' => ['mode' => 'cards'],
+```
+
+```blade
+<livewire:livewire-datatable
+    :model="$model"
+    :columns="$columns"
+    responsive-mode="cards" />
+```
+
+The per-table `responsive-mode` value overrides the config. Supported values are `scroll` and
+`cards`; card mode only changes the layout below 640px, and uses the column labels as card field
+labels. At wider sizes, both modes render as a table.
+
 ### 3. (Optional) Publish Configuration
 
 ```bash
