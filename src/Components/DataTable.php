@@ -9,6 +9,7 @@ use Developerawam\LivewireDatatable\Traits\WithFormatters;
 use Developerawam\LivewireDatatable\Traits\WithRowSelection;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
@@ -110,6 +111,8 @@ class DataTable extends Component
     public $filterDataSearch = false;
 
     public $filterBy = [];
+
+    public $filterOptionSearch = [];
 
     public $query = [];
 
@@ -792,19 +795,337 @@ class DataTable extends Component
             throw new \UnexpectedValueException('DataTable filter labels must be returned as an array.');
         }
 
+        $filterSelects = method_exists($model, 'getDataTableFilterSelects')
+            ? $model->getDataTableFilterSelects()
+            : [];
+
+        if (! is_array($filterSelects)) {
+            throw new \UnexpectedValueException('DataTable filter selects must be returned as an array.');
+        }
+
         foreach ($columns as $key => $label) {
-            if (! array_key_exists($key, $filterLabels)) {
+            if (array_key_exists($key, $filterLabels)) {
+                if (! is_string($filterLabels[$key])) {
+                    throw new \UnexpectedValueException("DataTable filter label for [{$key}] must be a string.");
+                }
+
+                $columns[$key] = $filterLabels[$key];
+            }
+
+            if (! array_key_exists($key, $filterSelects)) {
                 continue;
             }
 
-            if (! is_string($filterLabels[$key])) {
-                throw new \UnexpectedValueException("DataTable filter label for [{$key}] must be a string.");
-            }
+            $select = $this->getFilterSelectDefinition($key, $model);
 
-            $columns[$key] = $filterLabels[$key];
+            if ($select !== null && isset($select['label'])) {
+                $columns[$key] = $select['label'];
+            }
         }
 
         return $columns;
+    }
+
+    /**
+     * @return array{
+     *     relation: BelongsTo,
+     *     option_label: string,
+     *     search_columns: array<int, string>,
+     *     multiple: bool,
+     *     limit: int,
+     *     scope: string|null,
+     *     scope_params: array<int, mixed>,
+     *     label: string|null
+     * }|null
+     */
+    protected function getFilterSelectDefinition(string $column, ?Model $model = null): ?array
+    {
+        if (! $this->model) {
+            return null;
+        }
+
+        $model ??= new $this->model;
+
+        if (! method_exists($model, 'getDataTableFilterSelects')) {
+            return null;
+        }
+
+        $definitions = $model->getDataTableFilterSelects();
+
+        if (! is_array($definitions)) {
+            throw new \UnexpectedValueException('DataTable filter selects must be returned as an array.');
+        }
+
+        if (! array_key_exists($column, $definitions)) {
+            return null;
+        }
+
+        $definition = $definitions[$column];
+
+        if (! is_array($definition)) {
+            throw new \UnexpectedValueException("DataTable filter select for [{$column}] must be an array.");
+        }
+
+        if (! in_array($column, $this->cachedColumnListing($model->getTable()), true)) {
+            throw new \UnexpectedValueException("DataTable filter select column [{$column}] does not exist on [{$model->getTable()}].");
+        }
+
+        $relationName = $definition['relation'] ?? null;
+        $optionLabel = $definition['option_label'] ?? null;
+
+        if (! is_string($relationName) || ! method_exists($model, $relationName)) {
+            throw new \UnexpectedValueException("DataTable filter select for [{$column}] requires a valid relation.");
+        }
+
+        $relation = $model->{$relationName}();
+
+        if (! $relation instanceof BelongsTo || $relation->getForeignKeyName() !== $column) {
+            throw new \UnexpectedValueException("DataTable filter select for [{$column}] must use its matching BelongsTo foreign key.");
+        }
+
+        if (! is_string($optionLabel) || $optionLabel === '') {
+            throw new \UnexpectedValueException("DataTable filter select for [{$column}] requires an option_label column.");
+        }
+
+        $relatedModel = $relation->getRelated();
+        $relatedColumns = $this->cachedColumnListing($relatedModel->getTable());
+
+        if (! in_array($optionLabel, $relatedColumns, true)) {
+            throw new \UnexpectedValueException("DataTable filter option label [{$optionLabel}] does not exist on [{$relatedModel->getTable()}].");
+        }
+
+        $searchColumns = $definition['search_columns'] ?? [$optionLabel];
+
+        if (! is_array($searchColumns) || $searchColumns === []) {
+            throw new \UnexpectedValueException("DataTable filter search_columns for [{$column}] must be a non-empty array.");
+        }
+
+        foreach ($searchColumns as $searchColumn) {
+            if (! is_string($searchColumn) || ! in_array($searchColumn, $relatedColumns, true)) {
+                throw new \UnexpectedValueException("DataTable filter search column for [{$column}] is invalid.");
+            }
+        }
+
+        $multiple = $definition['multiple'] ?? false;
+
+        if (! is_bool($multiple)) {
+            throw new \UnexpectedValueException("DataTable filter multiple setting for [{$column}] must be a boolean.");
+        }
+
+        $limit = $definition['limit'] ?? 10;
+
+        if (! is_int($limit) || $limit < 1) {
+            throw new \UnexpectedValueException("DataTable filter option limit for [{$column}] must be a positive integer.");
+        }
+
+        $scope = $definition['scope'] ?? null;
+
+        if ($scope !== null && (! is_string($scope) || $scope === '' || ! method_exists($model, 'scope'.Str::studly($scope)))) {
+            throw new \UnexpectedValueException('DataTable filter scope for ['.$column.'] must name a local scope on ['.get_class($model).'].');
+        }
+
+        $scopeParams = $definition['scope_params'] ?? [];
+
+        if (! is_array($scopeParams) || ! array_is_list($scopeParams)) {
+            throw new \UnexpectedValueException("DataTable filter scope_params for [{$column}] must be a numerically indexed array.");
+        }
+
+        if ($scope === null && $scopeParams !== []) {
+            throw new \UnexpectedValueException("DataTable filter scope_params for [{$column}] require a scope.");
+        }
+
+        $label = $definition['label'] ?? null;
+
+        if ($label !== null && ! is_string($label)) {
+            throw new \UnexpectedValueException("DataTable filter label for [{$column}] must be a string.");
+        }
+
+        return [
+            'relation' => $relation,
+            'option_label' => $optionLabel,
+            'search_columns' => array_values(array_unique($searchColumns)),
+            'multiple' => $multiple,
+            'limit' => $limit,
+            'scope' => $scope,
+            'scope_params' => $scopeParams,
+            'label' => $label,
+        ];
+    }
+
+    public function isFilterSelect(int $index): bool
+    {
+        if (! $this->isFeatureEnabled('advanced_filter')) {
+            return false;
+        }
+
+        $column = $this->filterBy[$index] ?? null;
+
+        return is_string($column) && $this->getFilterSelectDefinition($column) !== null;
+    }
+
+    /**
+     * @return array<int, array{value: string, label: string}>
+     */
+    public function getFilterSelectOptions(int $index): array
+    {
+        if (! $this->isFeatureEnabled('advanced_filter')) {
+            return [];
+        }
+
+        $column = $this->filterBy[$index] ?? null;
+
+        if (! is_string($column)) {
+            return [];
+        }
+
+        $definition = $this->getFilterSelectDefinition($column);
+
+        if ($definition === null) {
+            return [];
+        }
+
+        $relation = $definition['relation'];
+        $relatedModel = $relation->getRelated();
+        $valueColumn = $relation->getOwnerKeyName();
+        $labelColumn = $definition['option_label'];
+        $selectedValues = $this->parseFilterValues((string) ($this->query[$index] ?? ''));
+        $search = $this->filterOptionSearch[$index] ?? '';
+        $search = is_string($search) ? trim($search) : '';
+
+        $selectedOptionsQuery = $relatedModel->newQuery()
+            ->whereIn($valueColumn, $selectedValues);
+        $selectedOptionsQuery = $this->applyFilterSelectScope($selectedOptionsQuery, $column, $definition);
+        $selectedOptions = $selectedOptionsQuery
+            ->orderBy($labelColumn)
+            ->get([$valueColumn, $labelColumn]);
+
+        $searchOptionsQuery = $relatedModel->newQuery()
+            ->where(function (Builder $query) use ($definition, $search): void {
+                foreach ($definition['search_columns'] as $searchColumn) {
+                    $query->orWhere($searchColumn, 'LIKE', '%'.$this->escapeLike($search).'%');
+                }
+            });
+        $searchOptionsQuery = $this->applyFilterSelectScope($searchOptionsQuery, $column, $definition);
+        $searchOptions = $searchOptionsQuery
+            ->orderBy($labelColumn)
+            ->limit($definition['limit'])
+            ->get([$valueColumn, $labelColumn]);
+
+        return $selectedOptions
+            ->merge($searchOptions)
+            ->unique(fn (Model $option): string => (string) $option->getAttribute($valueColumn))
+            ->map(fn (Model $option): array => [
+                'value' => (string) $option->getAttribute($valueColumn),
+                'label' => (string) $option->getAttribute($labelColumn),
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Restrict relation options to foreign keys found by the select's configured base-model scope.
+     *
+     * @param  array{
+     *     relation: BelongsTo,
+     *     option_label: string,
+     *     search_columns: array<int, string>,
+     *     multiple: bool,
+     *     limit: int,
+     *     scope: string|null,
+     *     scope_params: array<int, mixed>,
+     *     label: string|null
+     * }  $definition
+     */
+    protected function applyFilterSelectScope(Builder $optionsQuery, string $column, array $definition): Builder
+    {
+        if ($definition['scope'] === null) {
+            return $optionsQuery;
+        }
+
+        $model = new $this->model;
+        $qualifiedColumn = $model->qualifyColumn($column);
+        $availableForeignKeys = $model->newQuery()
+            ->{$definition['scope']}(...$definition['scope_params'])
+            ->whereNotNull($qualifiedColumn)
+            ->select($qualifiedColumn)
+            ->distinct();
+
+        return $optionsQuery->whereIn(
+            $definition['relation']->getOwnerKeyName(),
+            $availableForeignKeys,
+        );
+    }
+
+    public function isFilterSelectOptionSelected(int $index, string $value): bool
+    {
+        return in_array($value, $this->parseFilterValues((string) ($this->query[$index] ?? '')), true);
+    }
+
+    public function toggleFilterSelectOption(int $index, string $value): void
+    {
+        $this->ensureFeatureEnabled('advanced_filter');
+
+        $column = $this->filterBy[$index] ?? null;
+
+        if (! is_string($column)) {
+            return;
+        }
+
+        $definition = $this->getFilterSelectDefinition($column);
+
+        if ($definition === null) {
+            return;
+        }
+
+        $values = $this->parseFilterValues((string) ($this->query[$index] ?? ''));
+
+        if (in_array($value, $values, true)) {
+            $values = array_values(array_diff($values, [$value]));
+        } else {
+            $relation = $definition['relation'];
+            $optionQuery = $relation->getRelated()->newQuery()
+                ->where($relation->getOwnerKeyName(), $value);
+            $optionQuery = $this->applyFilterSelectScope($optionQuery, $column, $definition);
+            $exists = $optionQuery->exists();
+
+            if (! $exists) {
+                $this->addError("query.{$index}", 'The selected option is invalid.');
+
+                return;
+            }
+
+            $values = $definition['multiple'] ? [...$values, $value] : [$value];
+        }
+
+        $this->query[$index] = implode(', ', array_values(array_unique($values)));
+        $this->filterOptionSearch[$index] = '';
+        $this->resetValidation("query.{$index}");
+        $this->storeFilterSession();
+    }
+
+    /**
+     * @param  array<int, string>  $values
+     */
+    protected function areFilterSelectValuesValid(string $column, array $values): bool
+    {
+        $definition = $this->getFilterSelectDefinition($column);
+
+        if ($definition === null) {
+            return true;
+        }
+
+        if (! $definition['multiple'] && count($values) > 1) {
+            return false;
+        }
+
+        $relation = $definition['relation'];
+        $optionQuery = $relation->getRelated()->newQuery()
+            ->whereIn($relation->getOwnerKeyName(), $values);
+        $optionQuery = $this->applyFilterSelectScope($optionQuery, $column, $definition);
+
+        return $optionQuery
+            ->distinct()
+            ->count($relation->getOwnerKeyName()) === count($values);
     }
 
     protected function getRelationColumns($model, string $relationPath): array
@@ -894,6 +1215,8 @@ class DataTable extends Component
             } else {
                 if (! in_array($col, $validColumns, true)) {
                     $this->addError("filterBy.$i", 'Choose must be selected.');
+                } elseif (! $this->areFilterSelectValuesValid($col, $values)) {
+                    $this->addError("query.$i", 'One or more selected options are invalid.');
                 } else {
                     $hasValid = true;
                 }
@@ -945,6 +1268,7 @@ class DataTable extends Component
         $this->resetPage();
         $this->filterBy = [''];
         $this->query = [''];
+        $this->filterOptionSearch = [];
         $this->disabledAddFilterButton = false;
         $this->filterDataSearch = false;
         $this->clearSelectionOnQueryChange();
@@ -967,9 +1291,14 @@ class DataTable extends Component
             unset($this->query[$index]);
         }
 
+        if (isset($this->filterOptionSearch[$index])) {
+            unset($this->filterOptionSearch[$index]);
+        }
+
         // Re-index array to avoid gaps
         $this->filterBy = array_values($this->filterBy);
         $this->query = array_values($this->query);
+        $this->filterOptionSearch = array_values($this->filterOptionSearch);
 
         if ($this->filterDataSearch && $this->isFeatureEnabled('advanced_filter')) {
             $this->resetPage();
@@ -1014,6 +1343,12 @@ class DataTable extends Component
     protected function applyAdvancedFilter(Builder $query, string $column, array $values): void
     {
         if ($values === []) {
+            return;
+        }
+
+        if ($this->getFilterSelectDefinition($column) !== null) {
+            $query->whereIn($column, $values);
+
             return;
         }
 

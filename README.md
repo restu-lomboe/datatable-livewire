@@ -849,6 +849,61 @@ class User extends Model
 Only labels for columns already available to the advanced filter are applied. The underlying
 column keys remain unchanged, so this affects the selector text only—not filtering or query behavior.
 
+#### Relation-backed Select Filters
+
+Use `HasDataTableFilterSelects` to render a searchable select for a `BelongsTo` foreign-key column.
+The foreign key remains the filter column, while the related model's owner key is used as the
+option value. Option labels and searchable fields come from the related model. Search results are
+loaded from the server with a default limit of 10; configure `limit` per filter to change it.
+Related model global scopes are preserved. An optional `scope` runs on the base model and limits
+the select options to related foreign keys present in that scope's results; it is separate from the
+datatable mount `scope` and `scopeParams`.
+
+```php
+use Developerawam\LivewireDatatable\Traits\HasDataTableFilterLabels;
+use Developerawam\LivewireDatatable\Traits\HasDataTableFilterSelects;
+use Illuminate\Database\Eloquent\Model;
+
+class Order extends Model
+{
+    use HasDataTableFilterLabels;
+    use HasDataTableFilterSelects;
+
+    protected $with = ['user'];
+
+    public function getDataTableFilterLabels(): array
+    {
+        return [
+            'user_id' => 'User',
+        ];
+    }
+
+    public function getDataTableFilterSelects(): array
+    {
+        return [
+            'user_id' => [
+                'relation' => 'user',
+                'option_label' => 'name',
+                'search_columns' => ['name', 'email'],
+                'multiple' => true,
+                'limit' => 15,
+                'scope' => 'nameOrder',
+                'scope_params' => [],
+            ],
+        ];
+    }
+}
+```
+
+The configured relation must be a `BelongsTo` relationship whose foreign key matches the
+configured filter column. Set `multiple` to `false` or omit it for a single choice. Multiple
+selected IDs are combined with OR within that filter row; separate filter rows remain ANDed.
+Selected options are validated against the related model before filtering, and the query uses
+exact foreign-key matching rather than `LIKE`. `scope` must name a local scope on the base model;
+pass any scope arguments as an ordered `scope_params` array. If no scope is configured, options
+come from the related model under its global scopes. Text filters not configured here keep their
+existing behavior.
+
 #### Multiple Values in One Column
 
 A single filter row supports multiple search terms separated by commas. Values within the same row

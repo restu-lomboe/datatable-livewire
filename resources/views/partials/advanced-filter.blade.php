@@ -1,10 +1,10 @@
 <div wire:transition data-class="filter_panel" @class([$table->getClass('filter_panel')])>
     <div data-class="filter_header" @class([$table->getClass('filter_header')])>
         <p data-class="filter_header_title" @class([$table->getClass('filter_header_title')])>View</p>
-        <button type="button" wire:click="closeFilter" data-class="filter_close_button"
-            @class([$table->getClass('filter_close_button')]) title="close">
-            <svg data-class="filter_close_button_icon" @class([$table->getClass('filter_close_button_icon')])
-                xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+        <button type="button" wire:click="closeFilter" data-class="filter_close_button" @class([$table->getClass('filter_close_button')])
+            title="close">
+            <svg data-class="filter_close_button_icon" @class([$table->getClass('filter_close_button_icon')]) xmlns="http://www.w3.org/2000/svg"
+                width="24" height="24" viewBox="0 0 24 24">
                 <path fill="currentColor"
                     d="m12 13.4l-4.9 4.9q-.275.275-.7.275t-.7-.275t-.275-.7t.275-.7l4.9-4.9l-4.9-4.9q-.275-.275-.275-.7t.275-.7t.7-.275t.7.275l4.9 4.9l4.9-4.9q.275-.275.7-.275t.7.275t.275.7t-.275.7L13.4 12l4.9 4.9q.275.275.275.7t-.275.7t-.7.275t-.7-.275z" />
             </svg>
@@ -15,23 +15,92 @@
         <span data-class="filter_label" @class([$table->getClass('filter_label')])>Filter list by: </span>
         <div data-class="filter_list" @class([$table->getClass('filter_list')])>
             <p data-class="filter_hint" @class([$table->getClass('filter_hint')])>
-                Separate values with commas. A row matches any of them.
+                Text filters accept comma-separated values. Select filters follow their single or
+                multiple selection setting.
             </p>
             <div data-class="filter_items" @class([$table->getClass('filter_items')])>
                 @foreach ($table->filterBy as $index => $filterValue)
                     <div wire:key="filter-row-{{ $index }}" data-class="filter_item"
-                        @class([$table->getClass('filter_item'), !$loop->first ? 'lwd-filter_item_has_delete' : ''])>
+                        @class([
+                            $table->getClass('filter_item'),
+                            !$loop->first ? 'lwd-filter_item_has_delete' : '',
+                        ])>
                         <div data-class="filter_input_wrapper" @class([$table->getClass('filter_input_wrapper')])>
-                            <input type="text" id="filter-query-{{ $index }}" name="filter-query-{{ $index }}"
-                                wire:model="query.{{ $index }}" wire:keydown.enter.prevent="filterData"
-                                data-class="filter_input" @class([$table->getClass('filter_input')])
-                                placeholder="Search... (comma separated)">
+                            @if ($table->isFilterSelect($index))
+                                @php($filterSelectOptions = $table->getFilterSelectOptions($index))
+                                @php($selectedFilterOptions = array_filter(
+                                    $filterSelectOptions,
+                                    fn (array $option): bool => $table->isFilterSelectOptionSelected($index, $option['value']),
+                                ))
+                                <div data-class="filter_select_control" @class([$table->getClass('filter_select_control')])
+                                    x-data="{ open: true }" @click.outside="open = false">
+                                    @if ($selectedFilterOptions !== [])
+                                        <div data-class="filter_select_selected" @class([$table->getClass('filter_select_selected')])>
+                                            @foreach ($selectedFilterOptions as $selectedOption)
+                                                <button type="button"
+                                                    wire:click="toggleFilterSelectOption({{ $index }}, @js($selectedOption['value']))"
+                                                    data-class="filter_select_chip"
+                                                    @class([$table->getClass('filter_select_chip')])>
+                                                    {{ $selectedOption['label'] }} <span aria-hidden="true">&times;</span>
+                                                </button>
+                                            @endforeach
+                                        </div>
+                                    @endif
+                                    <div data-class="filter_select_search_wrapper" @class([$table->getClass('filter_select_search_wrapper')])>
+                                        <svg data-class="filter_select_search_icon" @class([$table->getClass('filter_select_search_icon')])
+                                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                            stroke="currentColor" aria-hidden="true">
+                                            <circle cx="11" cy="11" r="7" stroke-width="1.8" />
+                                            <path stroke-linecap="round" stroke-width="1.8" d="m16 16 4 4" />
+                                        </svg>
+                                        <input type="search" id="filter-query-{{ $index }}"
+                                            name="filter-query-{{ $index }}"
+                                            wire:model.live.debounce.300ms="filterOptionSearch.{{ $index }}"
+                                            wire:loading.attr="disabled"
+                                            wire:target="filterOptionSearch.{{ $index }}"
+                                            data-class="filter_select_search" @class([$table->getClass('filter_select_search')])
+                                            placeholder="Search options..." aria-label="Search filter options"
+                                            @focus="open = true">
+                                    </div>
+                                    <div x-show="open" x-transition data-class="filter_select_options"
+                                        @class([$table->getClass('filter_select_options')]) role="listbox" style="display: none;">
+                                        <span wire:loading wire:target="filterOptionSearch.{{ $index }}"
+                                            data-class="filter_select_loading" @class([$table->getClass('filter_select_loading')])>Searching
+                                            options...</span>
+                                        @forelse ($filterSelectOptions as $option)
+                                            <button type="button"
+                                                wire:click="toggleFilterSelectOption({{ $index }}, @js($option['value']))"
+                                                data-class="filter_select_option" @class([
+                                                    $table->getClass('filter_select_option'),
+                                                    $table->isFilterSelectOptionSelected($index, $option['value'])
+                                                        ? 'is-selected'
+                                                        : '',
+                                                ])
+                                                aria-selected="{{ $table->isFilterSelectOptionSelected($index, $option['value']) ? 'true' : 'false' }}"
+                                                role="option">
+                                                <span>{{ $option['label'] }}</span>
+                                                @if ($table->isFilterSelectOptionSelected($index, $option['value']))
+                                                    <span aria-hidden="true">&check;</span>
+                                                @endif
+                                            </button>
+                                        @empty
+                                            <span data-class="filter_select_empty" @class([$table->getClass('filter_select_empty')])>No
+                                                options found.</span>
+                                        @endforelse
+                                    </div>
+                                </div>
+                            @else
+                                <input type="text" id="filter-query-{{ $index }}"
+                                    name="filter-query-{{ $index }}" wire:model="query.{{ $index }}"
+                                    wire:keydown.enter.prevent="filterData" data-class="filter_input"
+                                    @class([$table->getClass('filter_input')]) placeholder="Search... (comma separated)">
+                            @endif
                             <div data-class="filter_select_wrapper" @class([$table->getClass('filter_select_wrapper')])>
                                 <label for="filter-column-{{ $index }}" data-class="filter_select_label"
                                     @class([$table->getClass('filter_select_label')])>Column</label>
-                                <select wire:model="filterBy.{{ $index }}" id="filter-column-{{ $index }}"
-                                    name="filter-column-{{ $index }}" data-class="filter_select"
-                                    @class([$table->getClass('filter_select')])>
+                                <select wire:model.live="filterBy.{{ $index }}"
+                                    id="filter-column-{{ $index }}" name="filter-column-{{ $index }}"
+                                    data-class="filter_select" @class([$table->getClass('filter_select')])>
                                     <option disabled value="">Choose</option>
                                     @foreach ($table->filterByColumn as $colKey => $colLabel)
                                         <option wire:key="filter-column-{{ $index }}-{{ $colKey }}"
@@ -41,14 +110,12 @@
                             </div>
                         </div>
                         @if (!$loop->first)
-                            <div data-class="filter_delete_button_wrapper"
-                                @class([$table->getClass('filter_delete_button_wrapper')])>
+                            <div data-class="filter_delete_button_wrapper" @class([$table->getClass('filter_delete_button_wrapper')])>
                                 <button type="button" wire:click="deleteFilter({{ $loop->index }})"
-                                    data-class="filter_delete_button" @class([$table->getClass('filter_delete_button')])
-                                    title="close">
-                                    <svg data-class="filter_delete_button_icon"
-                                        @class([$table->getClass('filter_delete_button_icon')]) xmlns="http://www.w3.org/2000/svg"
-                                        width="20" height="20" viewBox="0 0 20 20">
+                                    data-class="filter_delete_button" @class([$table->getClass('filter_delete_button')]) title="close">
+                                    <svg data-class="filter_delete_button_icon" @class([$table->getClass('filter_delete_button_icon')])
+                                        xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                                        viewBox="0 0 20 20">
                                         <path fill="currentColor"
                                             d="m12 13.4l-4.9 4.9q-.275.275-.7.275t-.7-.275t-.275-.7t.275-.7l4.9-4.9l-4.9-4.9q-.275-.275-.275-.7t.275-.7t.7-.275t.7.275l4.9 4.9l4.9-4.9q.275-.275.7-.275t.7.275t.275.7t-.275.7L13.4 12l4.9 4.9q.275.275.275.7t-.275.7t-.7.275t-.7-.275z" />
                                     </svg>
@@ -66,9 +133,8 @@
             </div>
         </div>
         <div data-class="filter_actions" @class([$table->getClass('filter_actions')])>
-            <button type="button" wire:click="addFilter" wire:loading.attr="disabled"
-                data-class="filter_add_button" @class([$table->getClass('filter_add_button')])
-                {{ $table->disabledAddFilterButton ? 'disabled' : '' }}>
+            <button type="button" wire:click="addFilter" wire:loading.attr="disabled" data-class="filter_add_button"
+                @class([$table->getClass('filter_add_button')]) {{ $table->disabledAddFilterButton ? 'disabled' : '' }}>
                 <svg data-class="filter_add_button_icon" @class([$table->getClass('filter_add_button_icon')])
                     xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
                     <path fill="currentColor" d="M11 13H5v-2h6V5h2v6h6v2h-6v6h-2z" />
@@ -80,8 +146,7 @@
                 @class([$table->getClass('filter_reset_button')])>
                 <svg data-class="filter_reset_button_icon" @class([$table->getClass('filter_reset_button_icon')])
                     xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
-                    <path fill="currentColor"
-                        d="M12 16c1.671 0 3-1.331 3-3s-1.329-3-3-3s-3 1.331-3 3s1.329 3 3 3" />
+                    <path fill="currentColor" d="M12 16c1.671 0 3-1.331 3-3s-1.329-3-3-3s-3 1.331-3 3s1.329 3 3 3" />
                     <path fill="currentColor"
                         d="M20.817 11.186a8.9 8.9 0 0 0-1.355-3.219a9 9 0 0 0-2.43-2.43a9 9 0 0 0-3.219-1.355a9 9 0 0 0-1.838-.18V2L8 5l3.975 3V6.002c.484-.002.968.044 1.435.14a7 7 0 0 1 2.502 1.053a7 7 0 0 1 1.892 1.892A6.97 6.97 0 0 1 19 13a7 7 0 0 1-.55 2.725a7 7 0 0 1-.644 1.188a7 7 0 0 1-.858 1.039a7.03 7.03 0 0 1-3.536 1.907a7.1 7.1 0 0 1-2.822 0a7 7 0 0 1-2.503-1.054a7 7 0 0 1-1.89-1.89A7 7 0 0 1 5 13H3a9 9 0 0 0 1.539 5.034a9.1 9.1 0 0 0 2.428 2.428A8.95 8.95 0 0 0 12 22a9 9 0 0 0 1.814-.183a9 9 0 0 0 3.218-1.355a9 9 0 0 0 1.331-1.099a9 9 0 0 0 1.1-1.332A8.95 8.95 0 0 0 21 13a9 9 0 0 0-.183-1.814" />
                 </svg>
