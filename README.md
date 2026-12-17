@@ -817,7 +817,8 @@ Users can:
 
 - Click "Filter.." to add filter conditions
 - Select columns to filter by
-- Enter one or more values; separate multiple values with a comma
+- Enter values for text/select columns; separate text values with a comma
+- Use date boundaries for detected date columns
 - Add multiple conditions (AND logic)
 - Reset all filters at once
 
@@ -922,6 +923,18 @@ The former `HasDataTableFilterLabels` and `HasDataTableFilterSelects` traits rem
 backwards compatibility. New model integrations can use `HasDataTableFilters` for all three
 methods: labels, select definitions, and excluded columns.
 
+#### Date Column Range Inputs
+
+When an advanced-filter row selects a detected `date`, `datetime`, `timestamp`, or `datetimetz`
+column, it shows native **From** and **To** date inputs instead of a text field. Either boundary
+can be left empty, but at least one must be provided. When both are set, the end date must be on
+or after the start date. Both bounds are inclusive; use the same date for both to match one day.
+Related date columns use the same relation-aware filtering as other advanced-filter columns.
+
+These values are stored separately from text-filter values, persist with the advanced filter
+session, and are included in table results and exports. This behavior is part of advanced filtering;
+the separate calendar-button Date Range Filter remains independent.
+
 #### Multiple Values in One Column
 
 A single filter row supports multiple search terms separated by commas. Values within the same row
@@ -936,9 +949,6 @@ This matches rows where `name` contains `john`, `jane`, or `budi`. The input is 
 normalized on apply, so `john, jane` and `john , jane` behave the same. The UI includes a short hint
 and supports pressing **Enter** to apply the filter.
 
-Date columns also accept multiple comma-separated dates or month/year values, for example
-`2026-01-01, Aug 2026`.
-
 #### Customization
 
 All filter elements have configurable CSS classes:
@@ -950,6 +960,12 @@ All filter elements have configurable CSS classes:
     'filter_hint' => 'mb-2 text-xs text-gray-400',
     'filter_items' => 'space-y-3',
     'filter_input' => 'py-2.5 px-4 border-gray-200 rounded-lg',
+    'filter_date_range' => 'gap-3 p-4',
+    'filter_date_heading' => 'flex items-center gap-2',
+    'filter_date_title' => 'text-sm font-semibold',
+    'filter_date_description' => 'text-xs text-gray-500',
+    'filter_date_fields' => 'gap-3',
+    'filter_date_input' => 'rounded-md border-gray-200',
     'filter_add_button' => 'py-2 px-3 text-sm font-medium',
     'filter_reset_button' => 'py-2 px-3 text-sm font-medium',
     'filter_apply_button' => 'py-2 px-3 text-sm font-medium',

@@ -15,8 +15,8 @@
         <span data-class="filter_label" @class([$table->getClass('filter_label')])>Filter list by: </span>
         <div data-class="filter_list" @class([$table->getClass('filter_list')])>
             <p data-class="filter_hint" @class([$table->getClass('filter_hint')])>
-                Text filters accept comma-separated values. Select filters follow their single or
-                multiple selection setting.
+                Text filters accept comma-separated values. Date filters accept an optional start
+                and end date. Select filters follow their single or multiple selection setting.
             </p>
             <div data-class="filter_items" @class([$table->getClass('filter_items')])>
                 @foreach ($table->filterBy as $index => $filterValue)
@@ -87,6 +87,59 @@
                                             <span data-class="filter_select_empty" @class([$table->getClass('filter_select_empty')])>No
                                                 options found.</span>
                                         @endforelse
+                                    </div>
+                                </div>
+                            @elseif ($table->isDateFilterColumn($index))
+                                <div data-class="filter_date_range" @class([$table->getClass('filter_date_range')])>
+                                    <div data-class="filter_date_heading" @class([$table->getClass('filter_date_heading')])>
+                                        <span data-class="filter_date_heading_icon"
+                                            @class([$table->getClass('filter_date_heading_icon')]) aria-hidden="true">
+                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                                                fill="none" stroke="currentColor" stroke-width="1.8"
+                                                stroke-linecap="round" stroke-linejoin="round">
+                                                <rect x="3" y="5" width="18" height="16" rx="2" />
+                                                <path d="M16 3v4M8 3v4M3 11h18" />
+                                            </svg>
+                                        </span>
+                                        <span data-class="filter_date_heading_copy"
+                                            @class([$table->getClass('filter_date_heading_copy')])>
+                                            <span data-class="filter_date_title"
+                                                @class([$table->getClass('filter_date_title')])>Date range</span>
+                                            <span data-class="filter_date_description"
+                                                @class([$table->getClass('filter_date_description')])>Choose one or both dates</span>
+                                        </span>
+                                    </div>
+                                    <div data-class="filter_date_fields" @class([$table->getClass('filter_date_fields')])>
+                                        <div data-class="filter_date_boundary" @class([$table->getClass('filter_date_boundary')])>
+                                            <label for="filter-date-start-{{ $index }}"
+                                                data-class="filter_date_label" @class([$table->getClass('filter_date_label')])>From</label>
+                                            <input type="date" id="filter-date-start-{{ $index }}"
+                                                name="filter-date-start-{{ $index }}"
+                                                wire:model="filterDateRanges.{{ $index }}.start"
+                                                wire:keydown.enter.prevent="filterData"
+                                                aria-invalid="{{ $errors->has('filterDateRanges.' . $index . '.start') ? 'true' : 'false' }}"
+                                                @if ($errors->has('filterDateRanges.' . $index . '.start')) aria-describedby="filter-date-start-error-{{ $index }}" @endif
+                                                data-class="filter_date_input" @class([$table->getClass('filter_date_input')])>
+                                            @error('filterDateRanges.' . $index . '.start')
+                                                <p id="filter-date-start-error-{{ $index }}" class="lwd-error-message">{{ $message }}</p>
+                                            @enderror
+                                        </div>
+                                        <span data-class="filter_date_separator"
+                                            @class([$table->getClass('filter_date_separator')]) aria-hidden="true">to</span>
+                                        <div data-class="filter_date_boundary" @class([$table->getClass('filter_date_boundary')])>
+                                            <label for="filter-date-end-{{ $index }}"
+                                                data-class="filter_date_label" @class([$table->getClass('filter_date_label')])>To</label>
+                                            <input type="date" id="filter-date-end-{{ $index }}"
+                                                name="filter-date-end-{{ $index }}"
+                                                wire:model="filterDateRanges.{{ $index }}.end"
+                                                wire:keydown.enter.prevent="filterData"
+                                                aria-invalid="{{ $errors->has('filterDateRanges.' . $index . '.end') ? 'true' : 'false' }}"
+                                                @if ($errors->has('filterDateRanges.' . $index . '.end')) aria-describedby="filter-date-end-error-{{ $index }}" @endif
+                                                data-class="filter_date_input" @class([$table->getClass('filter_date_input')])>
+                                            @error('filterDateRanges.' . $index . '.end')
+                                                <p id="filter-date-end-error-{{ $index }}" class="lwd-error-message">{{ $message }}</p>
+                                            @enderror
+                                        </div>
                                     </div>
                                 </div>
                             @else

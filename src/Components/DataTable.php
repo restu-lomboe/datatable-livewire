@@ -114,6 +114,8 @@ class DataTable extends Component
 
     public $filterOptionSearch = [];
 
+    public $filterDateRanges = [];
+
     public $query = [];
 
     public $disabledAddFilterButton = false;
@@ -193,6 +195,7 @@ class DataTable extends Component
             session()->put($this->getFilterSessionKey(), [
                 'filterBy' => $this->filterBy,
                 'query' => $this->query,
+                'filterDateRanges' => $this->filterDateRanges,
                 'filterDataSearch' => $this->filterDataSearch,
                 'filter' => $this->filter,
                 'disabledAddFilterButton' => $this->disabledAddFilterButton,
@@ -225,6 +228,9 @@ class DataTable extends Component
             if (is_array($data) && $this->isFeatureEnabled('advanced_filter')) {
                 $this->filterBy = $data['filterBy'] ?? $this->filterBy;
                 $this->query = $data['query'] ?? $this->query;
+                $this->filterDateRanges = is_array($data['filterDateRanges'] ?? null)
+                    ? $data['filterDateRanges']
+                    : $this->filterDateRanges;
                 $this->filterDataSearch = $data['filterDataSearch'] ?? $this->filterDataSearch;
                 // Do not auto-open panel on restore; keep it closed but filter stays active
                 $this->disabledAddFilterButton = $data['disabledAddFilterButton'] ?? $this->disabledAddFilterButton;
@@ -773,7 +779,7 @@ class DataTable extends Component
 
         // MAIN TABLE COLUMNS
         $columns = collect($this->cachedColumnListing($table))
-            ->reject(fn ($c) => in_array($c, ['id', 'created_at', 'updated_at']))
+            ->reject(fn ($c) => in_array($c, ['id', 'updated_at']))
             ->mapWithKeys(fn ($c) => [$c => Str::headline($c)])
             ->toArray();
 
@@ -977,6 +983,13 @@ class DataTable extends Component
         $column = $this->filterBy[$index] ?? null;
 
         return is_string($column) && $this->getFilterSelectDefinition($column) !== null;
+    }
+
+    public function isDateFilterColumn(int $index): bool
+    {
+        $column = $this->filterBy[$index] ?? null;
+
+        return is_string($column) && $this->isDateColumn($column);
     }
 
     /**
@@ -1206,6 +1219,24 @@ class DataTable extends Component
         $this->resetPage();
     }
 
+    public function updatedFilterBy(mixed $value, int|string|null $key = null): void
+    {
+        if ($key === null || ! ctype_digit((string) $key)) {
+            return;
+        }
+
+        $index = (int) $key;
+        $this->query[$index] = '';
+        $this->filterDateRanges[$index] = ['start' => '', 'end' => ''];
+        $this->resetValidation([
+            "filterBy.{$index}",
+            "query.{$index}",
+            "filterDateRanges.{$index}.start",
+            "filterDateRanges.{$index}.end",
+        ]);
+        $this->storeFilterSession();
+    }
+
     public function filterData(): void
     {
         $this->ensureFeatureEnabled('advanced_filter');
@@ -1217,7 +1248,10 @@ class DataTable extends Component
 
         foreach ($this->filterBy as $i => $col) {
             $col = trim((string) $col);
-            $values = $this->parseFilterValues((string) ($this->query[$i] ?? ''));
+            $isDateColumn = in_array($col, $validColumns, true) && $this->isDateColumn($col);
+            $values = $isDateColumn
+                ? []
+                : $this->parseFilterValues((string) ($this->query[$i] ?? ''));
 
             // Ignore completely empty rows (added by addFilter but not filled)
             if ($col === '' && $values === []) {
@@ -1226,11 +1260,15 @@ class DataTable extends Component
 
             if ($col === '' && $values !== []) {
                 $this->addError("filterBy.$i", 'Choose must be selected.');
-            } elseif ($col !== '' && $values === []) {
-                $this->addError("query.$i", 'Search value is required.');
             } else {
                 if (! in_array($col, $validColumns, true)) {
                     $this->addError("filterBy.$i", 'Choose must be selected.');
+                } elseif ($isDateColumn) {
+                    if ($this->validateAdvancedDateRange($i)) {
+                        $hasValid = true;
+                    }
+                } elseif ($values === []) {
+                    $this->addError("query.$i", 'Search value is required.');
                 } elseif (! $this->areFilterSelectValuesValid($col, $values)) {
                     $this->addError("query.$i", 'One or more selected options are invalid.');
                 } else {
@@ -1258,6 +1296,83 @@ class DataTable extends Component
         $this->storeFilterSession();
     }
 
+    /**
+     * @return array{start: mixed, end: mixed}
+     */
+    protected function getAdvancedDateRange(int $index): array
+    {
+        $range = $this->filterDateRanges[$index] ?? [];
+
+        if (! is_array($range)) {
+            return ['start' => null, 'end' => null];
+        }
+
+        $start = $range['start'] ?? '';
+        $end = $range['end'] ?? '';
+
+        return [
+            'start' => is_string($start) ? trim($start) : $start,
+            'end' => is_string($end) ? trim($end) : $end,
+        ];
+    }
+
+    protected function validateAdvancedDateRange(int $index): bool
+    {
+        $errors = $this->getAdvancedDateRangeErrors($index, true);
+
+        foreach ($errors as $key => $message) {
+            $this->addError($key, $message);
+        }
+
+        return $errors === [];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function getAdvancedDateRangeErrors(int $index, bool $requireValue): array
+    {
+        $range = $this->getAdvancedDateRange($index);
+        $errors = [];
+
+        foreach (['start', 'end'] as $boundary) {
+            $value = $range[$boundary];
+
+            if ($value !== '' && (! is_string($value) || ! $this->isValidDateInput($value))) {
+                $errors["filterDateRanges.{$index}.{$boundary}"] = 'Enter a valid date.';
+            }
+        }
+
+        if ($errors !== []) {
+            return $errors;
+        }
+
+        if ($range['start'] === '' && $range['end'] === '') {
+            if ($requireValue) {
+                $errors["filterDateRanges.{$index}.start"] = 'Select a date or enter at least one date boundary.';
+            }
+
+            return $errors;
+        }
+
+        if ($range['start'] !== '' && $range['end'] !== '' && $range['end'] < $range['start']) {
+            $errors["filterDateRanges.{$index}.end"] = 'The end date must be on or after the start date.';
+        }
+
+        return $errors;
+    }
+
+    protected function isValidDateInput(string $value): bool
+    {
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/D', $value) !== 1) {
+            return false;
+        }
+
+        [$year, $month, $day] = array_map('intval', explode('-', $value));
+
+        return checkdate($month, $day, $year);
+    }
+
     public function addFilter(): void
     {
         $this->ensureFeatureEnabled('advanced_filter');
@@ -1267,6 +1382,7 @@ class DataTable extends Component
 
         $this->filterBy[] = '';
         $this->query[] = '';
+        $this->filterDateRanges[count($this->filterBy) - 1] = ['start' => '', 'end' => ''];
 
         if (count($this->filterByColumn) == count($this->query)) {
             $this->disabledAddFilterButton = true;
@@ -1285,6 +1401,7 @@ class DataTable extends Component
         $this->filterBy = [''];
         $this->query = [''];
         $this->filterOptionSearch = [];
+        $this->filterDateRanges = [];
         $this->disabledAddFilterButton = false;
         $this->filterDataSearch = false;
         $this->clearSelectionOnQueryChange();
@@ -1311,10 +1428,15 @@ class DataTable extends Component
             unset($this->filterOptionSearch[$index]);
         }
 
+        if (isset($this->filterDateRanges[$index])) {
+            unset($this->filterDateRanges[$index]);
+        }
+
         // Re-index array to avoid gaps
         $this->filterBy = array_values($this->filterBy);
         $this->query = array_values($this->query);
         $this->filterOptionSearch = array_values($this->filterOptionSearch);
+        $this->filterDateRanges = array_values($this->filterDateRanges);
 
         if ($this->filterDataSearch && $this->isFeatureEnabled('advanced_filter')) {
             $this->resetPage();
@@ -1396,6 +1518,34 @@ class DataTable extends Component
         };
 
         if ($relationPath) {
+            $query->whereHas($relationPath, $apply);
+        } else {
+            $apply($query);
+        }
+    }
+
+    protected function applyAdvancedDateRangeFilter(Builder $query, string $column, mixed $start, mixed $end): void
+    {
+        $field = $column;
+        $relationPath = null;
+
+        if (str_contains($column, '.')) {
+            $parts = explode('.', $column);
+            $field = array_pop($parts);
+            $relationPath = implode('.', $parts);
+        }
+
+        $apply = function (Builder $target) use ($field, $start, $end): void {
+            if (is_string($start) && $start !== '') {
+                $target->whereDate($field, '>=', $start);
+            }
+
+            if (is_string($end) && $end !== '') {
+                $target->whereDate($field, '<=', $end);
+            }
+        };
+
+        if ($relationPath !== null) {
             $query->whereHas($relationPath, $apply);
         } else {
             $apply($query);
@@ -1626,14 +1776,34 @@ class DataTable extends Component
         if ($this->filterDataSearch && $this->isFeatureEnabled('advanced_filter')) {
             foreach ($this->filterBy as $i => $column) {
                 $column = trim((string) $column);
-                $values = $this->parseFilterValues((string) ($this->query[$i] ?? ''));
-
-                // Normalize stored query value
-                $this->query[$i] = implode(', ', $values);
                 $this->filterBy[$i] = $column;
 
-                // Defensive: skip empty column/value to avoid SQL error (validation should catch)
-                if ($values === [] || $column === '') {
+                if ($column === '') {
+                    continue;
+                }
+
+                if ($this->isDateColumn($column)) {
+                    $dateErrors = $this->getAdvancedDateRangeErrors((int) $i, false);
+
+                    if ($dateErrors !== []) {
+                        continue;
+                    }
+
+                    $range = $this->getAdvancedDateRange((int) $i);
+
+                    if ($range['start'] === '' && $range['end'] === '') {
+                        continue;
+                    }
+
+                    $this->applyAdvancedDateRangeFilter($query, $column, $range['start'], $range['end']);
+
+                    continue;
+                }
+
+                $values = $this->parseFilterValues((string) ($this->query[$i] ?? ''));
+                $this->query[$i] = implode(', ', $values);
+
+                if ($values === []) {
                     continue;
                 }
 
