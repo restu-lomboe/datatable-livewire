@@ -10,7 +10,7 @@ A production-ready DataTable component for **Laravel Livewire 4** with server-si
 
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/developerawam/livewire-datatable.svg?style=flat-square&label=version&color=6366f1)](https://packagist.org/packages/developerawam/livewire-datatable)
 [![Total Downloads](https://img.shields.io/packagist/dt/developerawam/livewire-datatable.svg?style=flat-square&label=downloads&color=0ea5e9)](https://packagist.org/packages/developerawam/livewire-datatable)
-[![GitHub Stars](https://img.shields.io/github/stars/developerawam/livewire-datatable?style=flat-square&color=f59e0b&logo=github)](https://github.com/developerawam/livewire-datatable/stargazers)
+[![GitHub Stars](https://img.shields.io/github/stars/restu-lomboe/datatable-livewire?style=flat-square&color=f59e0b&logo=github)](https://github.com/restu-lomboe/datatable-livewire)
 [![License](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](LICENSE.md)
 
 [![PHP](https://img.shields.io/badge/php-%5E8.2-777bb4?style=flat-square&logo=php&logoColor=white)](#-requirements)
@@ -78,24 +78,24 @@ A production-ready DataTable component for **Laravel Livewire 4** with server-si
 
 ## ✨ Features
 
-| Feature                       | Description                                                     |
-| ----------------------------- | --------------------------------------------------------------- |
-| ⚡ **Server-Side Rendering**  | Handle thousands of records efficiently                         |
-| 🔍 **Smart Search**           | Live search with intelligent debouncing across multiple columns |
-| 📊 **Column Sorting**         | Sort by any column, including relationship data                 |
-| 🔤 **Advanced Filtering**     | Multi-column filtering with intuitive UI                        |
-| 📅 **Date Range Filter**      | Dedicated date range filter with auto-detected date columns     |
-| 📄 **Pagination**             | Fully customizable pagination with per-page options             |
-| 📤 **Data Export**            | Export to Excel and PDF with custom column selection and PDF options |
-| 🎨 **Dynamic Styling**        | All CSS classes configurable from config file                   |
-| 🌙 **Dark Mode**              | Native dark mode styles activated by a `.dark` ancestor         |
-| 📱 **Responsive Design**      | Mobile-friendly on all screen sizes                             |
-| 🔗 **Relationships**          | Display and sort by related model data using dot notation       |
-| 🎯 **Custom Templates**       | Create custom cell content with Blade components                |
-| 🛠 **Event System**           | Built-in event handling for user interactions                   |
-| 🔧 **Zero Config**            | Works out of the box with sensible defaults                     |
-| 🎨 **Framework Independent**  | Native CSS styles with optional framework/custom class overrides |
-| 📋 **Row Numbering**          | Smart "no" column with consistent sequential numbering          |
+| Feature                      | Description                                                          |
+| ---------------------------- | -------------------------------------------------------------------- |
+| ⚡ **Server-Side Rendering** | Handle thousands of records efficiently                              |
+| 🔍 **Smart Search**          | Live search with intelligent debouncing across multiple columns      |
+| 📊 **Column Sorting**        | Sort by any column, including relationship data                      |
+| 🔤 **Advanced Filtering**    | Multi-column filtering with intuitive UI                             |
+| 📅 **Date Range Filter**     | Dedicated date range filter with auto-detected date columns          |
+| 📄 **Pagination**            | Fully customizable pagination with per-page options                  |
+| 📤 **Data Export**           | Export to Excel and PDF with custom column selection and PDF options |
+| 🎨 **Dynamic Styling**       | All CSS classes configurable from config file                        |
+| 🌙 **Dark Mode**             | Native dark mode styles activated by a `.dark` ancestor              |
+| 📱 **Responsive Design**     | Mobile-friendly on all screen sizes                                  |
+| 🔗 **Relationships**         | Display and sort by related model data using dot notation            |
+| 🎯 **Custom Templates**      | Create custom cell content with Blade components                     |
+| 🛠 **Event System**          | Built-in event handling for user interactions                        |
+| 🔧 **Zero Config**           | Works out of the box with sensible defaults                          |
+| 🎨 **Framework Independent** | Native CSS styles with optional framework/custom class overrides     |
+| 📋 **Row Numbering**         | Smart "no" column with consistent sequential numbering               |
 
 ## 📋 Requirements
 
@@ -121,7 +121,7 @@ composer require developerawam/livewire-datatable
 Add the native stylesheet to `resources/css/app.css`:
 
 ```css
-@import '../../vendor/developerawam/livewire-datatable/resources/css/livewire-datatable.css';
+@import "../../vendor/developerawam/livewire-datatable/resources/css/livewire-datatable.css";
 ```
 
 The package provides its own responsive styles and does not require Tailwind, Bootstrap,
@@ -183,7 +183,7 @@ Create a fully functional DataTable in under 2 minutes.
 
 ```bash
 php artisan make:livewire UsersTable
-````
+```
 
 ### 2. Setup Component
 
@@ -368,24 +368,24 @@ letter by default; pass `mode => 'words'` or use `capitalize("words")` to title-
 
 #### Available Formatters
 
-| Formatter   | Usage                    | Options                                         |
-| ----------- | ------------------------ | ----------------------------------------------- |
-| `date`      | Format as date           | `format: 'Y-m-d'`                               |
-| `datetime`  | Format as datetime       | `format: 'Y-m-d H:i:s'`                         |
-| `time`      | Format as time           | `format: 'H:i:s'`                               |
-| `number`    | Add thousands separator  | —                                               |
-| `currency`  | Format as currency       | `symbol, decimals, decimal_point, thousand_sep` |
-| `boolean`   | Convert to Yes/No        | `true, false`                                   |
-| `uppercase` | Uppercase text           | —                                               |
-| `lowercase` | Lowercase text           | —                                               |
-| `capitalize` | Capitalize text         | `mode: first` (default) or `words`               |
-| `replace`   | Replace text             | `search, replace` or inline `replace("_", "")`   |
-| `limit`     | Limit string length      | `length, end`                                   |
-| `words`     | Limit by word count      | `words, end`                                    |
-| `markdown`  | Convert markdown to HTML | —                                               |
-| `money`     | Advanced currency        | `symbol, decimals, decimal_point, thousand_sep` |
-| `link`      | Render value as a link   | `route, params, url, text, target, class, title` |
-| `strip` / `html` / `plain` | Strip HTML tags → plain string | `allowed: '<p><br>'` (optional) |
+| Formatter                  | Usage                          | Options                                          |
+| -------------------------- | ------------------------------ | ------------------------------------------------ |
+| `date`                     | Format as date                 | `format: 'Y-m-d'`                                |
+| `datetime`                 | Format as datetime             | `format: 'Y-m-d H:i:s'`                          |
+| `time`                     | Format as time                 | `format: 'H:i:s'`                                |
+| `number`                   | Add thousands separator        | —                                                |
+| `currency`                 | Format as currency             | `symbol, decimals, decimal_point, thousand_sep`  |
+| `boolean`                  | Convert to Yes/No              | `true, false`                                    |
+| `uppercase`                | Uppercase text                 | —                                                |
+| `lowercase`                | Lowercase text                 | —                                                |
+| `capitalize`               | Capitalize text                | `mode: first` (default) or `words`               |
+| `replace`                  | Replace text                   | `search, replace` or inline `replace("_", "")`   |
+| `limit`                    | Limit string length            | `length, end`                                    |
+| `words`                    | Limit by word count            | `words, end`                                     |
+| `markdown`                 | Convert markdown to HTML       | —                                                |
+| `money`                    | Advanced currency              | `symbol, decimals, decimal_point, thousand_sep`  |
+| `link`                     | Render value as a link         | `route, params, url, text, target, class, title` |
+| `strip` / `html` / `plain` | Strip HTML tags → plain string | `allowed: '<p><br>'` (optional)                  |
 
 #### Checkbox / Row Selection
 
@@ -522,16 +522,16 @@ plain text instead of a link.
 
 ##### Options Reference
 
-| Option   | Description                                                     |
-| -------- | --------------------------------------------------------------- |
-| `route`  | Named route to link to (e.g. `users.show`)                      |
-| `params` | Route parameters as column names; numeric `['id']` or associative `['user' => 'id']` |
-| `url`    | Custom/static URL, optionally with `{column}` placeholders      |
-| `text`   | Literal link label (defaults to the cell value)                 |
-| `text_formatter` | Formatter chain applied to the link label only (`text_formats` alias) |
-| `target` | `_self` (default) or `_blank`                                   |
-| `class`  | CSS classes applied to the anchor                               |
-| `title`  | `title` attribute for the anchor                                |
+| Option           | Description                                                                          |
+| ---------------- | ------------------------------------------------------------------------------------ |
+| `route`          | Named route to link to (e.g. `users.show`)                                           |
+| `params`         | Route parameters as column names; numeric `['id']` or associative `['user' => 'id']` |
+| `url`            | Custom/static URL, optionally with `{column}` placeholders                           |
+| `text`           | Literal link label (defaults to the cell value)                                      |
+| `text_formatter` | Formatter chain applied to the link label only (`text_formats` alias)                |
+| `target`         | `_self` (default) or `_blank`                                                        |
+| `class`          | CSS classes applied to the anchor                                                    |
+| `title`          | `title` attribute for the anchor                                                     |
 
 When exporting to Excel or PDF, link-formatted columns keep their original value (no URL).
 
@@ -1003,10 +1003,10 @@ All filter elements have configurable CSS classes:
 
 Advanced filter is now **session-based**: closing the panel (`X` / `closeFilter`) **does not reset** the filter. The filter remains active as a Laravel session per `model + columns + scope`, survives page reloads & navigation, and **global `search` + advanced filter are combined with `AND`**.
 
-* `Filter` → Apply → `filterDataSearch=true` stored in `session('livewire-datatable:filter:{md5}')`
-* `Close (X)` → only `filter=false` (panel hidden), `filterDataSearch` stays `true`
-* `Search` → typing in the global search → `session('...:search')` updated, still AND-combined with the filter
-* `Reset` → `clearFilterSession()` (clears `filter` & `search` session)
+- `Filter` → Apply → `filterDataSearch=true` stored in `session('livewire-datatable:filter:{md5}')`
+- `Close (X)` → only `filter=false` (panel hidden), `filterDataSearch` stays `true`
+- `Search` → typing in the global search → `session('...:search')` updated, still AND-combined with the filter
+- `Reset` → `clearFilterSession()` (clears `filter` & `search` session)
 
 ```php
 // config/livewire-datatable.php
@@ -1298,6 +1298,7 @@ as `#FFC7CE`, `#F00`, or `FFFFC7CE`.
 ```
 
 **Exclude behavior (export only, table display unaffected):**
+
 - Default exact: `id`, `updated_at`, `deleted_at`, `password`, `remember_token` (always excluded)
 - `exclude_columns` (config) + `excludeColumns` mount param: exact match with dot notation (merged)
 - `exclude_patterns` (config, default `['*_id']`): `Str::is()` wildcard — automatically hides all `*_id` columns from custom export modal and file exports
@@ -1382,6 +1383,7 @@ in `livewire-datatable::partials.custom-export`; its published override is
 #### Smart Column Detection
 
 The custom export modal automatically lists columns from:
+
 - The main table's `$columns` definition
 - All eager-loaded relationships (`$with` on the model)
 
@@ -1427,7 +1429,7 @@ The component renders one native Blade layout and uses semantic `lwd-*` selector
 package stylesheet once in `resources/css/app.css`:
 
 ```css
-@import '../../vendor/developerawam/livewire-datatable/resources/css/livewire-datatable.css';
+@import "../../vendor/developerawam/livewire-datatable/resources/css/livewire-datatable.css";
 ```
 
 Tailwind, Bootstrap, and other frameworks are optional. Their classes can be appended with
@@ -1439,8 +1441,8 @@ The primary colors can be changed without a framework:
 
 ```css
 .lwd-wrapper {
-    --lwd-accent: #0f766e;
-    --lwd-border: #d4d4d8;
+  --lwd-accent: #0f766e;
+  --lwd-border: #d4d4d8;
 }
 ```
 
@@ -1705,26 +1707,26 @@ class AdvancedUsersTable extends Component
 
 Quick reference of all available parameters:
 
-| Parameter              | Type   | Description              |
-| ---------------------- | ------ | ------------------------ |
-| `model`                | string | Eloquent model class     |
-| `columns`              | array  | Field names and labels   |
-| `searchable`           | array  | Searchable field names   |
-| `unsortable`           | array  | Non-sortable field names |
-| `customColumns`        | array  | Custom template paths    |
-| `formatters`           | array  | Value formatters         |
-| `rowKey`              | string | Stable row identifier (defaults to model key or `id`) |
-| `scope`                | string | Query scope name         |
-| `scopeParams`          | array  | Query scope parameters   |
-| `defaultSortField`     | string | Initial sort field       |
-| `defaultSortDirection` | string | 'asc' or 'desc'          |
-| `search`               | string | Initial table search (mount only, auto-applied) |
-| `perPage`              | int\|string | Initial rows per page (defaults to config `per_page`) |
-| `theme`                | array  | CSS class overrides      |
-| `apiConfig`            | array  | API configuration        |
-| `excludeColumns`       | array  | Export-only exclude (dot-notation exact, merged with config) |
-| `exportRowConditions`  | array  | Export-only row highlight conditions |
-| `exportRowStyles`      | array  | Export-only row highlight background colors |
+| Parameter              | Type        | Description                                                  |
+| ---------------------- | ----------- | ------------------------------------------------------------ |
+| `model`                | string      | Eloquent model class                                         |
+| `columns`              | array       | Field names and labels                                       |
+| `searchable`           | array       | Searchable field names                                       |
+| `unsortable`           | array       | Non-sortable field names                                     |
+| `customColumns`        | array       | Custom template paths                                        |
+| `formatters`           | array       | Value formatters                                             |
+| `rowKey`               | string      | Stable row identifier (defaults to model key or `id`)        |
+| `scope`                | string      | Query scope name                                             |
+| `scopeParams`          | array       | Query scope parameters                                       |
+| `defaultSortField`     | string      | Initial sort field                                           |
+| `defaultSortDirection` | string      | 'asc' or 'desc'                                              |
+| `search`               | string      | Initial table search (mount only, auto-applied)              |
+| `perPage`              | int\|string | Initial rows per page (defaults to config `per_page`)        |
+| `theme`                | array       | CSS class overrides                                          |
+| `apiConfig`            | array       | API configuration                                            |
+| `excludeColumns`       | array       | Export-only exclude (dot-notation exact, merged with config) |
+| `exportRowConditions`  | array       | Export-only row highlight conditions                         |
+| `exportRowStyles`      | array       | Export-only row highlight background colors                  |
 
 ## ⬆️ Upgrading
 
@@ -1736,8 +1738,8 @@ This version adds schema caching for production performance (`DATATABLE_SCHEMA_C
 
 Your published config will NOT contain `schema_cache_ttl` — but the package remains **backward compatible**:
 
-* `DataTable.php:177` uses `config('livewire-datatable.schema_cache_ttl', 3600)` with default `3600`
-* `LivewireDatatableServiceProvider.php:43` does `array_merge(packageDefaults, publishedConfig)` via `mergeConfigFrom()`, so the missing key is auto-injected at runtime even with `php artisan config:cache` stale. No error.
+- `DataTable.php:177` uses `config('livewire-datatable.schema_cache_ttl', 3600)` with default `3600`
+- `LivewireDatatableServiceProvider.php:43` does `array_merge(packageDefaults, publishedConfig)` via `mergeConfigFrom()`, so the missing key is auto-injected at runtime even with `php artisan config:cache` stale. No error.
 
 To expose the option for tuning, pick one:
 
