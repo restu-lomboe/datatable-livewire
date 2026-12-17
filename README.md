@@ -1,18 +1,45 @@
+<div align="center">
+
 # Laravel Livewire DataTable
 
-[![Latest Version on Packagist](https://img.shields.io/packagist/v/developerawam/livewire-datatable.svg?style=flat-square)](https://packagist.org/packages/developerawam/livewire-datatable)
-[![Total Downloads](https://img.shields.io/packagist/dt/developerawam/livewire-datatable.svg?style=flat-square)](https://packagist.org/packages/developerawam/livewire-datatable)
-[![Donate on Saweria](https://img.shields.io/badge/Donate-Saweria-orange)](https://saweria.co/developerawam)
+**Turn any Eloquent query or API into a polished, interactive data table — in minutes, not days.**
 
-A powerful and flexible DataTable component for Laravel Livewire that transforms your data into beautiful, interactive tables with zero configuration required.
+A production-ready DataTable component for **Laravel Livewire 4** with server-side search, sorting, filtering, pagination, row selection, and Excel/PDF export — all without writing a single line of JavaScript.
+
+<br/>
+
+[![Latest Version on Packagist](https://img.shields.io/packagist/v/developerawam/livewire-datatable.svg?style=flat-square&label=version&color=6366f1)](https://packagist.org/packages/developerawam/livewire-datatable)
+[![Total Downloads](https://img.shields.io/packagist/dt/developerawam/livewire-datatable.svg?style=flat-square&label=downloads&color=0ea5e9)](https://packagist.org/packages/developerawam/livewire-datatable)
+[![GitHub Stars](https://img.shields.io/github/stars/developerawam/livewire-datatable?style=flat-square&color=f59e0b&logo=github)](https://github.com/developerawam/livewire-datatable/stargazers)
+[![License](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](LICENSE.md)
+
+[![PHP](https://img.shields.io/badge/php-%5E8.2-777bb4?style=flat-square&logo=php&logoColor=white)](#-requirements)
+[![Laravel](https://img.shields.io/badge/laravel-%5E12.0%20%7C%20%5E13.0-ff2d20?style=flat-square&logo=laravel&logoColor=white)](#-requirements)
+[![Livewire](https://img.shields.io/badge/livewire-%5E4.0-fb70a9?style=flat-square&logo=livewire&logoColor=white)](#-requirements)
+[![No CSS Framework Required](https://img.shields.io/badge/css-none%20required-64748b?style=flat-square)](#-requirements)
+
+<br/>
+
+[**Installation**](#-installation) · [**Quick Start**](#-quick-start) · [**Features**](#-features) · [**Exports**](#-exporting-data) · [**Changelog**](CHANGELOG.md) · [**Report an Issue**](https://github.com/developerawam/livewire-datatable/issues)
+
+<br/>
+
+<img src="datatable.png" alt="Laravel Livewire DataTable — native theme preview" width="880" />
+
+<sub>Native, framework-independent theme with light &amp; dark mode support.</sub>
+
+</div>
+
+---
 
 ## 🎯 Quick Overview
 
-- **Zero Configuration**: Works out of the box with just your Eloquent model
-- **Server-Side Rendering**: Handles thousands of records efficiently
-- **Feature-Rich**: Search, sort, filter, paginate, and export with ease
-- **Fully Customizable**: Configure every aspect via config or per-component
-- **Production Ready**: Built for real-world applications with proper error handling
+- **Zero Configuration** — Point it at an Eloquent model or API endpoint and define your columns; everything else works out of the box.
+- **Server-Side Performance** — Search, sort, filter, and paginate thousands of records without loading them all into the browser.
+- **Livewire 4 Native** — Fully reactive UI powered by Livewire, with no custom JavaScript to write or maintain.
+- **Framework Agnostic** — Ships with a native CSS theme, dark mode, responsive layouts, and per-component `theme` overrides.
+- **Export Ready** — Excel and PDF exports with custom column selection, paper options, and conditional row highlighting.
+- **Production Tested** — Built for real-world applications with XSS-safe rendering, schema caching, and session persistence.
 
 ## 📚 Table of Contents
 

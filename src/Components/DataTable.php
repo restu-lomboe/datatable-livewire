@@ -779,7 +779,7 @@ class DataTable extends Component
 
         // MAIN TABLE COLUMNS
         $columns = collect($this->cachedColumnListing($table))
-            ->reject(fn ($c) => in_array($c, ['id', 'updated_at']))
+            ->reject(fn ($c) => in_array($c, ['id', 'created_at', 'updated_at']))
             ->mapWithKeys(fn ($c) => [$c => Str::headline($c)])
             ->toArray();
 
