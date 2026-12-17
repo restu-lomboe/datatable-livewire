@@ -15,7 +15,7 @@
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     width: 100%;
-    overflow: hidden;
+    /* overflow: hidden; */
     color: var(--lwd-foreground);
     background: var(--lwd-background);
     border: 1px solid var(--lwd-border);

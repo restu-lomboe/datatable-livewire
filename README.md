@@ -823,17 +823,17 @@ Users can:
 
 #### Custom Column Labels
 
-Use the package trait on a model and return a map from database column names to display labels.
-Unmapped columns keep their generated labels. Relation columns can be overridden with dotted keys
-when the relation is included in the model's eager loads.
+Use the unified `HasDataTableFilters` trait on a model and return a map from database column names
+to display labels. Unmapped columns keep their generated labels. Relation columns can be overridden
+with dotted keys when the relation is included in the model's eager loads.
 
 ```php
-use Developerawam\LivewireDatatable\Traits\HasDataTableFilterLabels;
+use Developerawam\LivewireDatatable\Traits\HasDataTableFilters;
 use Illuminate\Database\Eloquent\Model;
 
 class User extends Model
 {
-    use HasDataTableFilterLabels;
+    use HasDataTableFilters;
 
     public function getDataTableFilterLabels(): array
     {
@@ -849,25 +849,34 @@ class User extends Model
 Only labels for columns already available to the advanced filter are applied. The underlying
 column keys remain unchanged, so this affects the selector text only—not filtering or query behavior.
 
-#### Relation-backed Select Filters
-
-Use `HasDataTableFilterSelects` to render a searchable select for a `BelongsTo` foreign-key column.
-The foreign key remains the filter column, while the related model's owner key is used as the
-option value. Option labels and searchable fields come from the related model. Search results are
-loaded from the server with a default limit of 10; configure `limit` per filter to change it.
-Related model global scopes are preserved. An optional `scope` runs on the base model and limits
-the select options to related foreign keys present in that scope's results; it is separate from the
-datatable mount `scope` and `scopeParams`.
+To hide columns from the advanced filter's column selector, return their keys from
+`getDataTableFilterExcludedColumns()`. This only affects advanced filtering; it does not hide table
+columns or affect sorting, searching, or exports.
 
 ```php
-use Developerawam\LivewireDatatable\Traits\HasDataTableFilterLabels;
-use Developerawam\LivewireDatatable\Traits\HasDataTableFilterSelects;
+public function getDataTableFilterExcludedColumns(): array
+{
+    return ['user_name', 'internal_code'];
+}
+```
+
+#### Relation-backed Select Filters
+
+`HasDataTableFilters` can also define searchable selects for `BelongsTo` foreign-key columns. The
+foreign key remains the filter column, while the related model's owner key is used as the option
+value. Option labels and searchable fields come from the related model. Search results are loaded
+from the server with a default limit of 10; configure `limit` per filter to change it. Related
+model global scopes are preserved. An optional `scope` runs on the base model and limits the select
+options to related foreign keys present in that scope's results; it is separate from the datatable
+mount `scope` and `scopeParams`.
+
+```php
+use Developerawam\LivewireDatatable\Traits\HasDataTableFilters;
 use Illuminate\Database\Eloquent\Model;
 
 class Order extends Model
 {
-    use HasDataTableFilterLabels;
-    use HasDataTableFilterSelects;
+    use HasDataTableFilters;
 
     protected $with = ['user'];
 
@@ -892,6 +901,11 @@ class Order extends Model
             ],
         ];
     }
+
+    public function getDataTableFilterExcludedColumns(): array
+    {
+        return ['user_name'];
+    }
 }
 ```
 
@@ -903,6 +917,10 @@ exact foreign-key matching rather than `LIKE`. `scope` must name a local scope o
 pass any scope arguments as an ordered `scope_params` array. If no scope is configured, options
 come from the related model under its global scopes. Text filters not configured here keep their
 existing behavior.
+
+The former `HasDataTableFilterLabels` and `HasDataTableFilterSelects` traits remain available for
+backwards compatibility. New model integrations can use `HasDataTableFilters` for all three
+methods: labels, select definitions, and excluded columns.
 
 #### Multiple Values in One Column
 

@@ -787,6 +787,22 @@ class DataTable extends Component
             }
         }
 
+        $excludedFilterColumns = method_exists($model, 'getDataTableFilterExcludedColumns')
+            ? $model->getDataTableFilterExcludedColumns()
+            : [];
+
+        if (! is_array($excludedFilterColumns)) {
+            throw new \UnexpectedValueException('DataTable excluded filter columns must be returned as an array.');
+        }
+
+        foreach ($excludedFilterColumns as $excludedColumn) {
+            if (! is_string($excludedColumn) || $excludedColumn === '') {
+                throw new \UnexpectedValueException('Each excluded DataTable filter column must be a non-empty string.');
+            }
+        }
+
+        $columns = array_diff_key($columns, array_fill_keys($excludedFilterColumns, true));
+
         $filterLabels = method_exists($model, 'getDataTableFilterLabels')
             ? $model->getDataTableFilterLabels()
             : [];
