@@ -24,7 +24,7 @@ A production-ready DataTable component for **Laravel Livewire 4** with server-si
 
 <br/>
 
-[**Installation**](#-installation) · [**Quick Start**](#-quick-start) · [**Features**](#-features) · [**Exports**](#-exporting-data) · [**Changelog**](CHANGELOG.md) · [**Report an Issue**](https://github.com/developerawam/livewire-datatable/issues)
+[**Installation**](#-installation) · [**Quick Start**](#-quick-start) · [**Features**](#-features) · [**Exports**](#-exporting-data) · [**Changelog**](CHANGELOG.md) · [**Report an Issue**](https://github.com/restu-lomboe/datatable-livewire/issues)
 
 <br/>
 
@@ -77,6 +77,7 @@ A production-ready DataTable component for **Laravel Livewire 4** with server-si
   - [Schema Cache](#schema-cache)
 - [API Integration](#-api-integration)
 - [Testing](#-testing)
+- [AI Skill for Agents (Laravel Boost & Opencode)](#-ai-skill-for-agents-laravel-boost--opencode)
 - [Upgrading](#-upgrading)
 - [Troubleshooting](#-troubleshooting)
 - [Support](#-support)
@@ -1737,11 +1738,11 @@ Quick reference of all available parameters:
 
 The package includes a Pest 4 feature test suite covering model/API data sources, rendering, formatters, advanced filters, date range filters, filter selects, row selection, Excel/PDF exports, lifecycle validation, and package integration.
 
-| Metric           | Status                          |
-| ---------------- | ------------------------------- |
+| Metric           | Status                            |
+| ---------------- | --------------------------------- |
 | Test suite       | **184 passed** (1,036 assertions) |
-| Coverage         | **97.3%**                       |
-| Required minimum | **80%**                         |
+| Coverage         | **97.3%**                         |
+| Required minimum | **80%**                           |
 
 Run the test suite locally:
 
@@ -1755,65 +1756,151 @@ Run tests with coverage and enforce the minimum threshold:
 composer test-coverage
 ```
 
-## ⬆️ Upgrading
+## 🤖 AI Skill for Agents (Laravel Boost & Opencode)
 
-### From < v2.3.1 to v2.3.1+
+This package ships an **AI skill** for Laravel Boost and OpenCode at `resources/boost/skills/livewire-datatable/SKILL.md` (auto-discovered via `resources/boost/skills`).
 
-This version adds schema caching for production performance (`DATATABLE_SCHEMA_CACHE_TTL`).
-
-**If you already published `config/livewire-datatable.php` before v2.3.1:**
-
-Your published config will NOT contain `schema_cache_ttl` — but the package remains **backward compatible**:
-
-- `DataTable.php:177` uses `config('livewire-datatable.schema_cache_ttl', 3600)` with default `3600`
-- `LivewireDatatableServiceProvider.php:43` does `array_merge(packageDefaults, publishedConfig)` via `mergeConfigFrom()`, so the missing key is auto-injected at runtime even with `php artisan config:cache` stale. No error.
-
-To expose the option for tuning, pick one:
-
-**Option A — Manual patch (recommended, preserves your `theme` customizations):**
-
-Add to your published `config/livewire-datatable.php` before the closing `];`:
-
-```php
-    /*
-    |--------------------------------------------------------------------------
-    | Schema Cache TTL (seconds)
-    |--------------------------------------------------------------------------
-    */
-    'schema_cache_ttl' => env('DATATABLE_SCHEMA_CACHE_TTL', 3600),
-```
-
-Add to `.env`:
-
-```env
-DATATABLE_SCHEMA_CACHE_TTL=3600  # 0 = disable (always hit DB, useful for local)
-```
-
-Then:
+After `composer require developerawam/livewire-datatable`:
 
 ```bash
-php artisan config:clear
-# or
-php artisan config:cache
+php artisan boost:list-skills
+# livewire-datatable | developerawam/livewire-datatable
 ```
 
-**Option B — Republish (overwrites):**
+Install or sync the skill to your agent's skills directory (GitHub Copilot, Claude Code, Codex, Cursor, OpenCode, etc.):
+
+```bash
+php artisan boost:install --skills
+# or, when Boost is already configured
+php artisan boost:update
+```
+
+The skill triggers when you mention `livewire-datatable`, DataTable, server-side search/sort/pagination, advanced/date filters, relation-backed filter selects, row selection/checkbox events, custom export, Excel/PDF export, row highlighting, native `lwd-*` styling/theme overrides, schema cache, or responsive cards. It documents installation/config, all component props, formatters, filtering model traits, selection payloads, export options, API data sources, styling, and Pest testing.
+
+For local development in this repository, the same skill is also available at `.agents/skills/livewire-datatable/SKILL.md` (OpenCode), `.ai/skills/livewire-datatable/SKILL.md` (Boost user skills), and `.github/skills/livewire-datatable/SKILL.md` (Copilot/Boost agent sync).
+
+## ⬆️ Upgrading
+
+### From v2.x to v3.0.0
+
+v3.0.0 replaces the Tailwind and Bootstrap template system with a single framework-independent native layout and stylesheet. Models, columns, formatters, filters, scopes, row selection, and export APIs remain compatible, but published configuration and views from v2 need to be updated.
+
+#### Requirements
+
+v3.0.0 requires:
+
+- **PHP**: ^8.2
+- **Laravel**: ^12.0 || ^13.0
+- **Livewire**: ^4.0
+- **CSS Framework**: None required
+
+If you are upgrading from an older v2 release, ensure your application meets these requirements before installing v3.0.0.
+
+#### 1. Update the package
+
+```bash
+composer require developerawam/livewire-datatable:^3.0 --with-dependencies
+```
+
+#### 2. Import the native stylesheet
+
+Add the package stylesheet to your application CSS:
+
+```css
+/* resources/css/app.css */
+@import "../../vendor/developerawam/livewire-datatable/resources/css/livewire-datatable.css";
+```
+
+Then rebuild your assets:
+
+```bash
+npm run build
+```
+
+Tailwind, Bootstrap, and other CSS frameworks are now optional. If you previously added the package's Blade views to Tailwind's `content` config or `@source`, you can remove that entry.
+
+#### 3. Remove the old template configuration
+
+The following v2 options are no longer used and can be removed:
+
+- `template` in `config/livewire-datatable.php`
+- `DATATABLE_TEMPLATE` in `.env`
+- `bootstrap_theme` in `config/livewire-datatable.php`
+- The `livewire-datatable::templates.tailwind` / `templates.bootstrap` views
+
+#### 4. Refresh published configuration
+
+If you published `config/livewire-datatable.php` in v2, it contains Tailwind utility classes in `theme` and a separate `bootstrap_theme`. In v3 those values are appended to the native `lwd-*` classes and can override the new native styles.
+
+Back up your config, republish the v3 defaults, and reapply only your intentional customizations:
 
 ```bash
 cp config/livewire-datatable.php config/livewire-datatable.php.bak
 php artisan vendor:publish --tag=livewire-datatable-config --force
-# re-apply your theme customizations from .bak
 php artisan config:clear
 ```
 
-**Verify:**
+Then restore your custom values from `config/livewire-datatable.php.bak` (for example `schema_cache_ttl`, `session`, `per_page`, and intentional `theme` classes).
 
-```bash
-php artisan tinker --execute "echo config('livewire-datatable.schema_cache_ttl');"
-# should output 3600
+If you prefer to patch the file manually, remove `template`, `bootstrap_theme`, and the old framework utility defaults from `theme`, then keep only your custom class overrides. The v3 defaults leave `theme` values empty because styles come from the native stylesheet.
+
+Key v3 configuration options include:
+
+```php
+'responsive' => [
+    'mode' => 'scroll', // 'scroll' or 'cards'
+],
+
+'advanced_filter' => true,
+
+'date_filter' => [
+    'enabled' => true,
+],
+
+'export' => [
+    // ...
+    'features' => [
+        'custom_export' => true,
+    ],
+    'max_pdf_rows' => env('DATATABLE_PDF_MAX_ROWS', 5000),
+],
 ```
 
-> After migrations that add/rename columns, clear `php artisan cache:clear` or `DataTable::clearSchemaCache('users')`. On local set `DATATABLE_SCHEMA_CACHE_TTL=0`.
+#### 5. Update published views (if applicable)
+
+If you ran `vendor:publish --tag=livewire-datatable-views`, old v2 templates and partials can shadow the new v3 markup. Back up your overrides, then republish or merge your customizations:
+
+```bash
+cp -R resources/views/vendor/livewire-datatable resources/views/vendor/livewire-datatable.bak
+php artisan vendor:publish --tag=livewire-datatable-views --force
+```
+
+If you never customized the package views, you can delete the published view directory instead of republishing it.
+
+The v3 layout lives at `templates/native/datatable.blade.php`, with dedicated partials:
+
+- `partials/advanced-filter.blade.php`
+- `partials/date-range-filter.blade.php`
+- `partials/custom-export.blade.php`
+
+#### 6. Review styling and behavior changes
+
+- **Class output:** `getClass('table')` now always includes the semantic `lwd-*` class and then appends your configured class. Update custom CSS or view overrides that expect the exact v2 return value.
+- **Theme overrides:** Existing `theme` keys are retained, and custom classes are appended to native classes. `bootstrap_theme` is no longer read; move any intentional Bootstrap classes into `theme`.
+- **Feature flags:** Use `advanced_filter` for advanced filtering and `date_filter.enabled` for the date range filter. Both are enabled by default. For per-table overrides, use the `features` mount parameter (`advanced_filter`, `date_range`, `custom_export`) or `responsive-mode="cards"`.
+- **Responsive mode:** Defaults to horizontal scrolling (`scroll`). Card rows below 640px are opt-in via `responsive.mode` or the component's `responsive-mode` parameter.
+- **PDF export limit:** PDF exports are now capped at 5,000 rows by default. Adjust `export.max_pdf_rows` / `DATATABLE_PDF_MAX_ROWS` or filter the records before exporting.
+- **Link formatter:** Only relative URLs and `http` / `https` URLs are accepted. Unsafe schemes such as `javascript:` and `data:` are rendered as escaped plain text.
+- **Filter model traits:** Existing `HasDataTableFilterLabels` and `HasDataTableFilterSelects` traits still work. New integrations can use `HasDataTableFilters` for labels, relation-backed selects, and excluded filter columns in one trait.
+
+#### 7. Clear caches and verify
+
+```bash
+php artisan optimize:clear
+npm run build
+```
+
+Verify that a table renders with the native styles, the filter/date/export modals open correctly, and exports still work. If you have custom CSS targeting Tailwind utility classes from v2, update it to target the native `lwd-*` classes shown in the [Native CSS](#native-css) section.
 
 ## ❓ Troubleshooting
 
@@ -1848,7 +1935,7 @@ protected $with = ['department', 'role'];
 
 ### Getting Help
 
-1. Check [GitHub issues](https://github.com/developerawam/livewire-datatable/issues)
+1. Check [GitHub issues](https://github.com/restu-lomboe/livewire-datatable/issues)
 2. Review the examples in this documentation
 3. Inspect browser console for errors
 
