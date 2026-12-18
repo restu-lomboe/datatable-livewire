@@ -19,6 +19,20 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, xml, dom, pdo_sqlite, sqlite3, zip, gd, bcmath, intl, fileinfo, curl
+          coverage: pcov
+          tools: composer:v2
+
+      - name: Install Composer dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Run tests with coverage (must be > 80%)
+        run: composer test-coverage
+
       - name: Generate changelog from commits
         id: changelog
         run: |

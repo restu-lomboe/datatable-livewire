@@ -18,6 +18,10 @@ A production-ready DataTable component for **Laravel Livewire 4** with server-si
 [![Livewire](https://img.shields.io/badge/livewire-%5E4.0-fb70a9?style=flat-square&logo=livewire&logoColor=white)](#-requirements)
 [![No CSS Framework Required](https://img.shields.io/badge/css-none%20required-64748b?style=flat-square)](#-requirements)
 
+[![Tests](https://img.shields.io/badge/tests-184%20passed-22c55e?style=flat-square&logo=pest&logoColor=white)](#-testing)
+[![Coverage](https://img.shields.io/badge/coverage-97.3%25-22c55e?style=flat-square)](#-testing)
+[![Pest](https://img.shields.io/badge/pest-4.x-22c55e?style=flat-square)](https://pestphp.com)
+
 <br/>
 
 [**Installation**](#-installation) · [**Quick Start**](#-quick-start) · [**Features**](#-features) · [**Exports**](#-exporting-data) · [**Changelog**](CHANGELOG.md) · [**Report an Issue**](https://github.com/developerawam/livewire-datatable/issues)
@@ -72,6 +76,7 @@ A production-ready DataTable component for **Laravel Livewire 4** with server-si
   - [Pagination Options](#pagination-options)
   - [Schema Cache](#schema-cache)
 - [API Integration](#-api-integration)
+- [Testing](#-testing)
 - [Upgrading](#-upgrading)
 - [Troubleshooting](#-troubleshooting)
 - [Support](#-support)
@@ -1727,6 +1732,28 @@ Quick reference of all available parameters:
 | `excludeColumns`       | array       | Export-only exclude (dot-notation exact, merged with config) |
 | `exportRowConditions`  | array       | Export-only row highlight conditions                         |
 | `exportRowStyles`      | array       | Export-only row highlight background colors                  |
+
+## 🧪 Testing
+
+The package includes a Pest 4 feature test suite covering model/API data sources, rendering, formatters, advanced filters, date range filters, filter selects, row selection, Excel/PDF exports, lifecycle validation, and package integration.
+
+| Metric           | Status                          |
+| ---------------- | ------------------------------- |
+| Test suite       | **184 passed** (1,036 assertions) |
+| Coverage         | **97.3%**                       |
+| Required minimum | **80%**                         |
+
+Run the test suite locally:
+
+```bash
+composer test
+```
+
+Run tests with coverage and enforce the minimum threshold:
+
+```bash
+composer test-coverage
+```
 
 ## ⬆️ Upgrading
 
